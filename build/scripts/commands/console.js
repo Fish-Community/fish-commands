@@ -1205,5 +1205,20 @@ exports.commands = (0, commands_1.consoleCommandList)({
             }
         }
     },
+    kick: {
+        args: ["player:player", "duration:time?", "reason:string?"],
+        description: 'Kick a player with optional reason.',
+        handler: function (_a) {
+            var _b, _c, _d;
+            var args = _a.args, outputSuccess = _a.outputSuccess, f = _a.f;
+            var reason = (_b = args.reason) !== null && _b !== void 0 ? _b : "A staff member did not like your actions.";
+            var duration = (_c = args.duration) !== null && _c !== void 0 ? _c : 60000;
+            args.player.kick(reason, duration);
+            (0, utils_1.logAction)("kicked", "console", args.player, (_d = args.reason) !== null && _d !== void 0 ? _d : undefined, duration);
+            if (duration > 60000)
+                args.player.setPunishedIP(config_1.stopAntiEvadeTime);
+            outputSuccess(f(templateObject_16 || (templateObject_16 = __makeTemplateObject(["Kicked player ", " for ", " with reason \"", "\""], ["Kicked player ", " for ", " with reason \"", "\""])), args.player, (0, utils_1.formatTime)(duration), reason));
+        }
+    },
 });
-var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15;
+var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16;

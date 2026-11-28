@@ -5,7 +5,7 @@ This file contains all the console commands, which can be run through the server
 
 import * as api from "/api";
 import { Antibot, Automod } from "/automod";
-import { FishServer, Gamemode, Mode } from "/config";
+import { FishServer, Gamemode, Mode, stopAntiEvadeTime } from "/config";
 import { updateMaps } from "/files";
 import * as fjsContext from "/fjsContext";
 import { consoleCommandList, fail } from "/frameworks/commands";
@@ -857,6 +857,18 @@ ${FishPlayer.mapPlayers(p =>
 ${getAntiBotInfo("server")}`
 				);
 			}
+		}
+	},
+	kick: {
+		args: ["player:player", "duration:time?", "reason:string?"],
+		description: 'Kick a player with optional reason.',
+		handler({args, outputSuccess, f}){
+			const reason = args.reason ?? "A staff member did not like your actions.";
+			const duration = args.duration ?? 60_000;
+			args.player.kick(reason, duration);
+			logAction("kicked", "console", args.player, args.reason ?? undefined, duration);
+			if(duration > 60_000) args.player.setPunishedIP(stopAntiEvadeTime);
+			outputSuccess(f`Kicked player ${args.player} for ${formatTime(duration)} with reason "${reason}"`);
 		}
 	},
 });
