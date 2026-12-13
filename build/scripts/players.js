@@ -207,6 +207,8 @@ var FishPlayer = /** @class */ (function () {
         this.overrideNamePlayer = null;
         /** Used for bypass vanish */
         this.bypassVanishPlayer = null;
+        /** Used to hide the admin icon for vanish */
+        this.adminVanishPlayer = null;
         /** The effective original name. Usually the same as originalName, but can be modified by filters and commands. */
         this.name = "Unnamed player [ERROR}";
         this.overrideName = null;
@@ -1747,7 +1749,8 @@ Events.on(EventType.BlockBuildBeginEvent, function (e) {
 Timer.schedule(function () {
     var seeOverrideNames = FishPlayer.players().filter(function (p) { return p.hasPerm("seeOverrideNames"); });
     var bypassVanish = FishPlayer.players().filter(function (p) { return p.hasPerm("bypassVanish"); });
-    __spreadArray(__spreadArray([], __read(seeOverrideNames), false), __read(bypassVanish), false).forEach(function (p) { return p.clearManagedLocalEntities(); });
+    var adminHidden = FishPlayer.players().filter(function (p) { return !p.hasPerm("trusted"); });
+    FishPlayer.forEachPlayer(function (p) { return p.clearManagedLocalEntities(); });
     if (bypassVanish.length > 0) {
         var fakePlayers_1 = FishPlayer.players()
             .filter(function (p) { return !p.showRankPrefix; })
@@ -1759,6 +1762,12 @@ Timer.schedule(function () {
             .filter(function (p) { return p.overrideName != null; })
             .map(function (p) { var _a; return (_a = p.overrideNamePlayer) !== null && _a !== void 0 ? _a : (p.overrideNamePlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { name: p.prefixedOverrideName })); });
         seeOverrideNames.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_2.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+    }
+    if (adminHidden.length > 0) {
+        var fakePlayers_3 = FishPlayer.players()
+            .filter(function (p) { return !p.showRankPrefix && p.hasPerm("admin"); })
+            .map(function (p) { var _a; return (_a = p.adminVanishPlayer) !== null && _a !== void 0 ? _a : (p.adminVanishPlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { admin: false })); });
+        adminHidden.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_3.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
     }
 }, 1, 0.5);
 var templateObject_1, templateObject_2;

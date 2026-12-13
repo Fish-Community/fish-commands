@@ -138,6 +138,8 @@ export class FishPlayer<Connected extends boolean = boolean> {
 	overrideNamePlayer: Player | null = null;
 	/** Used for bypass vanish */
 	bypassVanishPlayer: Player | null = null;
+	/** Used to hide the admin icon for vanish */
+	adminVanishPlayer: Player | null = null;
 	//#endregion
 	
 	//#region Stored data
@@ -1469,7 +1471,8 @@ Events.on(EventType.BlockBuildBeginEvent, e => {
 Timer.schedule(() => {
 	const seeOverrideNames = FishPlayer.players().filter(p => p.hasPerm("seeOverrideNames"));
 	const bypassVanish = FishPlayer.players().filter(p => p.hasPerm("bypassVanish"));
-	[...seeOverrideNames, ...bypassVanish].forEach(p => p.clearManagedLocalEntities());
+	const adminHidden = FishPlayer.players().filter(p => !p.hasPerm("trusted"));
+	FishPlayer.forEachPlayer(p => p.clearManagedLocalEntities());
 	if(bypassVanish.length > 0){
 		const fakePlayers = FishPlayer.players()
 			.filter((p):p is FishPlayer<true> & { overrideName: {} } => !p.showRankPrefix)
@@ -1481,5 +1484,11 @@ Timer.schedule(() => {
 			.filter((p):p is FishPlayer<true> & { overrideName: {} } => p.overrideName != null)
 			.map(p => p.overrideNamePlayer ??= assign(clonePlayer(p.player), { name: p.prefixedOverrideName }));
 		seeOverrideNames.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+	}
+	if(adminHidden.length > 0){
+		const fakePlayers = FishPlayer.players()
+			.filter((p):p is FishPlayer<true> & { overrideName: {} } => !p.showRankPrefix && p.hasPerm("admin"))
+			.map(p => p.adminVanishPlayer ??= assign(clonePlayer(p.player), { admin: false }));
+		adminHidden.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
 	}
 }, 1, 0.5);
