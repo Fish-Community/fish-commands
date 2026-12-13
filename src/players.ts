@@ -717,8 +717,8 @@ export class FishPlayer<Connected extends boolean = boolean> {
 		}
 		prefixWithRanks += this.rank.prefix;
 		if(this.showRankPrefix) prefix = prefixWithRanks;
-		prefix = (prefix + " ").trimEnd();
-		prefixWithRanks = (prefixWithRanks + " ").trimEnd();
+		prefix = (prefix + " ").trim();
+		prefixWithRanks = (prefixWithRanks + " ").trim();
 		let replacedName;
 		if(cleanText(name, true).includes("hacker")){
 			//"Don't be a script kiddie"

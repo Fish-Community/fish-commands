@@ -921,8 +921,8 @@ var FishPlayer = /** @class */ (function () {
         prefixWithRanks += this.rank.prefix;
         if (this.showRankPrefix)
             prefix = prefixWithRanks;
-        prefix = (prefix + " ").trimEnd();
-        prefixWithRanks = (prefixWithRanks + " ").trimEnd();
+        prefix = (prefix + " ").trim();
+        prefixWithRanks = (prefixWithRanks + " ").trim();
         var replacedName;
         if ((0, utils_1.cleanText)(name, true).includes("hacker")) {
             //"Don't be a script kiddie"
