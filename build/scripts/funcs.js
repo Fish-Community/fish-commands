@@ -59,6 +59,8 @@ exports.search = search;
 exports.searchFixed = searchFixed;
 exports.resolveSearch = resolveSearch;
 exports.delay = delay;
+exports.clonePlayer = clonePlayer;
+exports.assign = assign;
 var storedValues = {};
 /**
  * Stores the output of a function and returns that value
@@ -483,3 +485,17 @@ exports.DurationSecs = {
     days: function (x) { return x * 86400; },
     months: function (x) { return x * 2592000; },
 };
+/** Shallow copy */
+function clonePlayer(player) {
+    var bytes = new ByteArrayOutputStream();
+    player.write(new Writes(new DataOutputStream(bytes)));
+    var copy = Player.create();
+    copy.read(new Reads(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()))));
+    copy.id = player.id;
+    return copy;
+}
+/** Do not pass anything other than object literals to props */
+function assign(object, props) {
+    Object.assign(object, props);
+    return object;
+}

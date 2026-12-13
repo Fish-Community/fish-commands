@@ -437,6 +437,8 @@ class Player {
 	isAdded():boolean;
 	plainName():string;
 	write(writes: Writes):void;
+	read(read: Reads):void;
+	static create():Player;
 }
 type mindustryPlayer = Player;
 class Color {
@@ -652,6 +654,7 @@ class Seq<T> {
 	static with<T>(items:MIterable<T>):Seq<T>;
 	static with<T>(...items:T[]):Seq<T>;
 	add(item:T):this;
+	addAll(item:Seq<T> | T[]):this;
 	addUnique(item:T):this;
 	contains(item:T):boolean;
 	contains(pred:Boolf<T>):boolean;
@@ -664,6 +667,7 @@ class Seq<T> {
 	remove(item: T):boolean;
 	remove(pred:Boolf<T>):boolean;
 	removeAll(pred:(item:T) => boolean):Seq<T>;
+	removeAll(array:Seq<T>):Seq<T>;
 	select(pred:(item:T) => boolean):Seq<T>;
 	find(pred:(item:T) => boolean):T | null;
 	each(func:(item:T) => unknown):void;
@@ -835,6 +839,7 @@ class NetConnection {
 	hasBegunConnecting: boolean;
 	mobile: boolean;
 	kicked: boolean;
+	localEntities: Seq<Syncc>;
 	kick(reason:string, duration?:number):void;
 	kick(reason:KickReason, duration?:number):void;
 	sendStream(data:any):void;
@@ -851,7 +856,7 @@ class Command {
 enum DcReason {
 	timeout, closed, error
 }
-
+type Syncc = any;
 /** java.io.File */
 class JavaFile {
 	path: string;

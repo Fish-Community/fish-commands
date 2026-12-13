@@ -385,3 +385,19 @@ export const DurationSecs = {
 	days: x => x * 86400,
 	months: x => x * 2592000,
 } satisfies Record<string, (x:number) => number>;
+
+/** Shallow copy */
+export function clonePlayer(player:Player):Player {
+	const bytes = new ByteArrayOutputStream();
+	player.write(new Writes(new DataOutputStream(bytes)));
+	const copy = Player.create();
+	copy.read(new Reads(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()))));
+	copy.id = player.id;
+	return copy;
+}
+
+/** Do not pass anything other than object literals to props */
+export function assign<T extends {}>(object: T, props: Partial<T>){
+	Object.assign(object, props);
+	return object;
+}

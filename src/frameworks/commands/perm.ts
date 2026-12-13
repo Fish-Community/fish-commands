@@ -39,7 +39,8 @@ export class Perm {
 	static developer = new Perm("developer", fishP => fishP.hasFlag("developer"), "trusted");
 	static bypassVoteFreeze = new Perm("bypassVoteFreeze", "trusted");
 	static bypassVotekick = new Perm("bypassVotekick", "mod");
-	static bypassVanish = new Perm("bypassVanish", "trusted");
+	static bypassVanish = new Perm("bypassVanish", "mod");
+	static seeOverrideNames = new Perm("seeOverrideNames", "pi"); //this should be visible to mods+ but we dont have a settings system
 	static warn = new Perm("warn", "mod");
 	static vanish = new Perm("vanish", "trusted");
 	static changeTeam = new Perm("changeTeam", "admin").exceptModes({

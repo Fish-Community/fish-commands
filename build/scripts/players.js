@@ -147,6 +147,10 @@ var FishPlayer = /** @class */ (function () {
         this.cleanedName = "Unnamed player [ERROR}";
         /** Includes prefixes. Same as .player.name */
         this.prefixedName = "Unnamed player [ERROR}";
+        /** Includes rank prefix even if this player has showRankPrefix=false. */
+        this.unvanishedPrefixedName = "Unnamed player [ERROR}";
+        /** Uses override name instead of real name. */
+        this.prefixedOverrideName = "Unnamed player [ERROR}";
         /** Set when ClashGone is feeling especially chaotic. Used instead of {@link name} for prefixed name computation. */
         this.jokeName = null;
         /** Used to freeze players temporarily. */
@@ -198,6 +202,11 @@ var FishPlayer = /** @class */ (function () {
         this.joinedAlready = false;
         this.sneakybanned = false;
         this.lastRequestedData = -1;
+        this.managedLocalEntities = new Seq();
+        /** Used for see override name */
+        this.overrideNamePlayer = null;
+        /** Used for bypass vanish */
+        this.bypassVanishPlayer = null;
         /** The effective original name. Usually the same as originalName, but can be modified by filters and commands. */
         this.name = "Unnamed player [ERROR}";
         this.overrideName = null;
@@ -812,6 +821,8 @@ var FishPlayer = /** @class */ (function () {
         void api.setFishPlayerData(fishP.getData(), 1, true);
         fishP.dataSynced = false;
         fishP.sneakybanned = false;
+        fishP.overrideNamePlayer = null;
+        fishP.bypassVanishPlayer = null;
         var currentRun = (_a = maps_1.PartialMapRun.current) === null || _a === void 0 ? void 0 : _a.startTime;
         if (currentRun)
             Core.app.post(function () {
@@ -864,17 +875,8 @@ var FishPlayer = /** @class */ (function () {
             func(fishP, player);
         });
     };
-    FishPlayer.mapPlayers = function (func) {
-        var _this = this;
-        var out = [];
-        Groups.player.each(function (player) {
-            if (player == null) {
-                Log.err(".FINDTAG. Groups.player.each() returned a null player???");
-                return;
-            }
-            out.push(func(_this.get(player)));
-        });
-        return out;
+    FishPlayer.players = function () {
+        return Groups.player.copy().map(function (p) { return FishPlayer.get(p); }).toArray();
     };
     FishPlayer.prototype.updateMemberExclusiveState = function () {
         if (!this.hasPerm("member")) {
@@ -885,7 +887,7 @@ var FishPlayer = /** @class */ (function () {
     /** Updates the mindustry player's name, using the prefixes of the current rank and role flags. */
     FishPlayer.prototype.updateName = function () {
         var e_3, _a;
-        var _b;
+        var _b, _c;
         if (!this.connected())
             return; //No player, no need to update
         var name = (_b = this.jokeName) !== null && _b !== void 0 ? _b : this.name;
@@ -902,24 +904,25 @@ var FishPlayer = /** @class */ (function () {
             prefix += config_1.prefixes.muted;
         if (this.afk())
             prefix += "[orange]\uE876 AFK \uE876 | [white]";
-        if (this.showRankPrefix) {
-            try {
-                for (var _c = __values(this.flags), _d = _c.next(); !_d.done; _d = _c.next()) {
-                    var flag = _d.value;
-                    prefix += flag.prefix;
-                }
+        var prefixWithRanks = prefix;
+        try {
+            for (var _d = __values(this.flags), _e = _d.next(); !_e.done; _e = _d.next()) {
+                var flag = _e.value;
+                prefixWithRanks += flag.prefix;
             }
-            catch (e_3_1) { e_3 = { error: e_3_1 }; }
-            finally {
-                try {
-                    if (_d && !_d.done && (_a = _c.return)) _a.call(_c);
-                }
-                finally { if (e_3) throw e_3.error; }
-            }
-            prefix += this.rank.prefix;
         }
-        if (prefix.length > 0 && !prefix.endsWith(" "))
-            prefix += " ";
+        catch (e_3_1) { e_3 = { error: e_3_1 }; }
+        finally {
+            try {
+                if (_e && !_e.done && (_a = _d.return)) _a.call(_d);
+            }
+            finally { if (e_3) throw e_3.error; }
+        }
+        prefixWithRanks += this.rank.prefix;
+        if (this.showRankPrefix)
+            prefix = prefixWithRanks;
+        prefix = (prefix + " ").trimEnd();
+        prefixWithRanks = (prefixWithRanks + " ").trimEnd();
         var replacedName;
         if ((0, utils_1.cleanText)(name, true).includes("hacker")) {
             //"Don't be a script kiddie"
@@ -934,6 +937,8 @@ var FishPlayer = /** @class */ (function () {
         else
             replacedName = name;
         this.player.name = this.prefixedName = prefix + replacedName;
+        this.unvanishedPrefixedName = prefixWithRanks + replacedName;
+        this.prefixedOverrideName = prefixWithRanks + ((_c = this.overrideName) !== null && _c !== void 0 ? _c : replacedName);
     };
     FishPlayer.prototype.updateAdminStatus = function () {
         if (!this.connected())
@@ -1535,6 +1540,14 @@ var FishPlayer = /** @class */ (function () {
                 return 0.2;
         })();
     };
+    FishPlayer.prototype.clearManagedLocalEntities = function () {
+        this.con().localEntities.removeAll(this.managedLocalEntities);
+        this.managedLocalEntities.clear();
+    };
+    FishPlayer.prototype.addManagedLocalEntities = function (entities) {
+        this.con().localEntities.addAll(entities);
+        this.managedLocalEntities.addAll(entities);
+    };
     //#endregion
     //#region moderation
     /** Records a moderation action taken on a player. */
@@ -1731,4 +1744,21 @@ Events.on(EventType.BlockBuildBeginEvent, function (e) {
         }
     }
 });
+Timer.schedule(function () {
+    var seeOverrideNames = FishPlayer.players().filter(function (p) { return p.hasPerm("seeOverrideNames"); });
+    var bypassVanish = FishPlayer.players().filter(function (p) { return p.hasPerm("bypassVanish"); });
+    __spreadArray(__spreadArray([], __read(seeOverrideNames), false), __read(bypassVanish), false).forEach(function (p) { return p.clearManagedLocalEntities(); });
+    if (bypassVanish.length > 0) {
+        var fakePlayers_1 = FishPlayer.players()
+            .filter(function (p) { return !p.showRankPrefix; })
+            .map(function (p) { var _a; return (_a = p.bypassVanishPlayer) !== null && _a !== void 0 ? _a : (p.bypassVanishPlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { name: p.unvanishedPrefixedName })); });
+        bypassVanish.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_1.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+    }
+    if (seeOverrideNames.length > 0) {
+        var fakePlayers_2 = FishPlayer.players()
+            .filter(function (p) { return p.overrideName != null; })
+            .map(function (p) { var _a; return (_a = p.overrideNamePlayer) !== null && _a !== void 0 ? _a : (p.overrideNamePlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { name: p.prefixedOverrideName })); });
+        seeOverrideNames.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_2.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+    }
+}, 1, 0.5);
 var templateObject_1, templateObject_2;

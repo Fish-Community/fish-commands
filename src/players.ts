@@ -8,7 +8,7 @@ import { Automod, checkVPNAndJoins } from "/automod";
 import { FColor, Gamemode, Mode, prefixes, rules, stopAntiEvadeTime, text, tips } from "/config";
 import { FishCommandArgType, Perm, PermType } from "/frameworks/commands";
 import { Menu } from "/frameworks/menus";
-import { crash, Duration, parseError, search, setToArray, StringIO } from "/funcs";
+import { assign, clonePlayer, crash, Duration, parseError, search, setToArray, StringIO } from "/funcs";
 import { FishEvents, fishState, maxTime } from "/globals";
 import { PartialMapRun } from "/maps";
 import { Rank, RankName, RoleFlag, RoleFlagName } from "/ranks";
@@ -77,6 +77,10 @@ export class FishPlayer<Connected extends boolean = boolean> {
 	cleanedName:string = "Unnamed player [ERROR}";
 	/** Includes prefixes. Same as .player.name */
 	prefixedName:string = "Unnamed player [ERROR}";
+	/** Includes rank prefix even if this player has showRankPrefix=false. */
+	unvanishedPrefixedName:string = "Unnamed player [ERROR}";
+	/** Uses override name instead of real name. */
+	prefixedOverrideName:string = "Unnamed player [ERROR}";
 	/** Set when ClashGone is feeling especially chaotic. Used instead of {@link name} for prefixed name computation. */
 	jokeName:string | null = null;
 	/** Used to freeze players temporarily. */
@@ -129,6 +133,11 @@ export class FishPlayer<Connected extends boolean = boolean> {
 	joinedAlready = false;
 	sneakybanned = false;
 	lastRequestedData: number = -1;
+	managedLocalEntities = new Seq<string>();
+	/** Used for see override name */
+	overrideNamePlayer: Player | null = null;
+	/** Used for bypass vanish */
+	bypassVanishPlayer: Player | null = null;
 	//#endregion
 	
 	//#region Stored data
@@ -629,6 +638,8 @@ export class FishPlayer<Connected extends boolean = boolean> {
 		void api.setFishPlayerData(fishP.getData(), 1, true);
 		fishP.dataSynced = false;
 		fishP.sneakybanned = false;
+		fishP.overrideNamePlayer = null;
+		fishP.bypassVanishPlayer = null;
 
 		const currentRun = PartialMapRun.current?.startTime;
 		if(currentRun) Core.app.post(() => {
@@ -678,16 +689,8 @@ export class FishPlayer<Connected extends boolean = boolean> {
 			func(fishP, player);
 		});
 	}
-	static mapPlayers<T>(func:(player:FishPlayer<true>) => T):T[]{
-		const out:T[] = [];
-		Groups.player.each(player => {
-			if(player == null){
-				Log.err(".FINDTAG. Groups.player.each() returned a null player???");
-				return;
-			}
-			out.push(func(this.get(player) as FishPlayer<true>));
-		});
-		return out;
+	static players():Array<FishPlayer<true>> {
+		return Groups.player.copy().map(p => FishPlayer.get(p) as FishPlayer<true>).toArray();
 	}
 	updateMemberExclusiveState(){
 		if(!this.hasPerm("member")){
@@ -708,13 +711,14 @@ export class FishPlayer<Connected extends boolean = boolean> {
 		else if(this.autoflagged) prefix += prefixes.flagged;
 		if(this.muted()) prefix += prefixes.muted;
 		if(this.afk()) prefix += "[orange]\uE876 AFK \uE876 | [white]";
-		if(this.showRankPrefix){
-			for(const flag of this.flags){
-				prefix += flag.prefix;
-			}
-			prefix += this.rank.prefix;
+		let prefixWithRanks = prefix;
+		for(const flag of this.flags){
+			prefixWithRanks += flag.prefix;
 		}
-		if(prefix.length > 0 && !prefix.endsWith(" ")) prefix += " ";
+		prefixWithRanks += this.rank.prefix;
+		if(this.showRankPrefix) prefix = prefixWithRanks;
+		prefix = (prefix + " ").trimEnd();
+		prefixWithRanks = (prefixWithRanks + " ").trimEnd();
 		let replacedName;
 		if(cleanText(name, true).includes("hacker")){
 			//"Don't be a script kiddie"
@@ -726,6 +730,8 @@ export class FishPlayer<Connected extends boolean = boolean> {
 			}
 		} else replacedName = name;
 		this.player.name = this.prefixedName = prefix + replacedName;
+		this.unvanishedPrefixedName = prefixWithRanks + replacedName;
+		this.prefixedOverrideName = prefixWithRanks + (this.overrideName ?? replacedName);
 	}
 	updateAdminStatus(){
 		if(!this.connected()) return;
@@ -1293,6 +1299,15 @@ We apologize for the inconvenience.`
 			if(this.stats.gamesFinished < 10) return 0.2;
 		})();
 	}
+
+	clearManagedLocalEntities(this:FishPlayer<true>){
+		this.con().localEntities.removeAll(this.managedLocalEntities);
+		this.managedLocalEntities.clear();
+	}
+	addManagedLocalEntities(this:FishPlayer<true>, entities: Syncc[]){
+		this.con().localEntities.addAll(entities);
+		this.managedLocalEntities.addAll(entities);
+	}
 	//#endregion
 
 	//#region moderation
@@ -1450,3 +1465,21 @@ Events.on(EventType.BlockBuildBeginEvent, e => {
 		}
 	}
 });
+
+Timer.schedule(() => {
+	const seeOverrideNames = FishPlayer.players().filter(p => p.hasPerm("seeOverrideNames"));
+	const bypassVanish = FishPlayer.players().filter(p => p.hasPerm("bypassVanish"));
+	[...seeOverrideNames, ...bypassVanish].forEach(p => p.clearManagedLocalEntities());
+	if(bypassVanish.length > 0){
+		const fakePlayers = FishPlayer.players()
+			.filter((p):p is FishPlayer<true> & { overrideName: {} } => !p.showRankPrefix)
+			.map(p => p.bypassVanishPlayer ??= assign(clonePlayer(p.player), { name: p.unvanishedPrefixedName }));
+		bypassVanish.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+	}
+	if(seeOverrideNames.length > 0){
+		const fakePlayers = FishPlayer.players()
+			.filter((p):p is FishPlayer<true> & { overrideName: {} } => p.overrideName != null)
+			.map(p => p.overrideNamePlayer ??= assign(clonePlayer(p.player), { name: p.prefixedOverrideName }));
+		seeOverrideNames.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+	}
+}, 1, 0.5);
