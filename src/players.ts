@@ -862,7 +862,7 @@ We apologize for the inconvenience.`
 				this.showAdNext = false;
 				showAd = true;
 			}
-			const messagePool = showAd ? tips.ads : (Mode.isChristmas && Math.random() > 0.6) ? tips.christmas : tips.normal;
+			const messagePool = showAd ? tips.ads : (Mode.isChristmas() && Math.random() > 0.6) ? tips.christmas : tips.normal;
 			const messageText = messagePool[Math.floor(Math.random() * messagePool.length)];
 			const message = showAd ? `[gold]${messageText}[]` : `[gold]Tip: ${messageText}[]`;
 

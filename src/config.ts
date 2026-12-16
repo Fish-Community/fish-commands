@@ -157,8 +157,8 @@ export const translationApiToken = new Administration.Config("translationApiToke
 export const Mode = {
 	localDebug: new Fi("config/.debug").exists(),
 	noBackend: new Fi("config/.debug").exists() && !backendIP.endsWith(":5083"),
-	isChristmas: new Date().getMonth() == 11,
-	isAprilFools: new Date().getMonth() == 3 && new Date().getDate() == 1,
+	isChristmas: () => new Date().getMonth() == 11,
+	isAprilFools: () => new Date().getMonth() == 3 && new Date().getDate() == 1,
 };
 //#endregion
 //#region servers
@@ -269,32 +269,29 @@ export const text = {
 	discordURL: `https://discord.gg/VpzcYSQ33Y`,
 	membershipURL: `https://patreon.com/FishServers`,
 	reportsPing: `<@&1040193678817378305>`,
-	welcomeMessage: () => random([
+	welcomeMessage: () => random(Mode.isChristmas() ? [
+		`[#22AA22]Merry [#EC4444]Christmas!`,
+		`[gold]Happy Holidays! [white]•*•☃*•`,
+		`[gold]Happy Hanukkah!`,
+		`[#EC4444]May your days be merry and bright!`,
+		`[gold]Merry Fishmas! >|||> [white]☃`,
+		`[gold]Deck the halls with lots of fun!`,
+		`[gold]>|||> Fish wishes you [#22AA22]a merry Christmas!`,
+	] : [
 		`[gold]Welcome![]`
 	]),
 	chatFilterReplacement: {
-		message: () => `I really hope everyone is having a fun time :) <3`,
+		message: () => Mode.isChristmas() ? random([
+			`Have a holly jolly Christmas :) <3`,
+			`I really hope everyone is jolly for the season! :D`,
+			`All I want for Christmaaaaaaas is everyone having a fun time! :)`,
+			`Remember to be nice in chat: Santa is watching! <3`,
+			`All I want for Christmas is Fish! >|||>`,
+		]) : `I really hope everyone is having a fun time :) <3`,
 		messageShort: () => `I hope we're all having a fun time :) <3`,
-		highlight: () => `[#f456f]`,
-	// 	`[#22AA22]Merry [#EC4444]Christmas!`,
-	// 	`[gold]Happy Holidays! [white]•*•☃*•`,
-	// 	`[gold]Happy Hanukkah!`,
-	// 	`[#EC4444]May your days be merry and bright!`,
-	// 	`[gold]Merry Fishmas! >|||> [white]☃`,
-	// 	`[gold]Deck the halls with lots of fun!`,
-	// 	`[gold]>|||> Fish wishes you [#22AA22]a merry Christmas!`,
-	// ]),
-	// chatFilterReplacement: {
-	// 	message: () => random([
-	// 		`Have a holly jolly Christmas :) <3`,
-	// 		`I really hope everyone is jolly for the season! :D`,
-	// 		`All I want for Christmaaaaaaas is everyone having a fun time! :)`,
-	// 		`Remember to be nice in chat: Santa is watching! <3`,
-	// 		`All I want for Christmas is Fish! >|||>`,
-	// 	]),
-	// 	highlight: () => random([
-	// 		`[#22AA22]`, `[#EC4444]`, `[#FFFFFF]`
-	// 	]),
+		highlight: () => Mode.isChristmas() ?
+			random([`[#22AA22]`, `[#EC4444]`, `[#FFFFFF]`])
+		: `[#f456f]`,
 	} satisfies {
 		message: () => string;
 		messageShort: () => string;

@@ -82,7 +82,7 @@ export function initializeTimers(){
 		const showAd = Math.random() < 0.10; //10% chance every 15 minutes
 		const messagePool =
 			showAd ? config.tips.ads :
-			(config.Mode.isChristmas && Math.random() > 0.5) ? config.tips.christmas :
+			(config.Mode.isChristmas() && Math.random() > 0.5) ? config.tips.christmas :
 			config.tips.normal;
 		const messageText = messagePool[Math.floor(Math.random() * messagePool.length)];
 		const message = showAd ? `[gold]${messageText}[]` : `[gold]Tip: ${messageText}[]`;

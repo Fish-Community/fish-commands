@@ -172,8 +172,8 @@ exports.translationApiToken = new Administration.Config("translationApiToken", "
 exports.Mode = {
     localDebug: new Fi("config/.debug").exists(),
     noBackend: new Fi("config/.debug").exists() && !exports.backendIP.endsWith(":5083"),
-    isChristmas: new Date().getMonth() == 11,
-    isAprilFools: new Date().getMonth() == 3 && new Date().getDate() == 1,
+    isChristmas: function () { return new Date().getMonth() == 11; },
+    isAprilFools: function () { return new Date().getMonth() == 3 && new Date().getDate() == 1; },
 };
 //#endregion
 //#region servers
@@ -246,32 +246,29 @@ exports.text = {
     discordURL: "https://discord.gg/VpzcYSQ33Y",
     membershipURL: "https://patreon.com/FishServers",
     reportsPing: "<@&1040193678817378305>",
-    welcomeMessage: function () { return (0, funcs_1.random)([
+    welcomeMessage: function () { return (0, funcs_1.random)(exports.Mode.isChristmas() ? [
+        "[#22AA22]Merry [#EC4444]Christmas!",
+        "[gold]Happy Holidays! [white]\u2022*\u2022\u2603*\u2022",
+        "[gold]Happy Hanukkah!",
+        "[#EC4444]May your days be merry and bright!",
+        "[gold]Merry Fishmas! >|||> [white]\u2603",
+        "[gold]Deck the halls with lots of fun!",
+        "[gold]>|||> Fish wishes you [#22AA22]a merry Christmas!",
+    ] : [
         "[gold]Welcome![]"
     ]); },
     chatFilterReplacement: {
-        message: function () { return "I really hope everyone is having a fun time :) <3"; },
+        message: function () { return exports.Mode.isChristmas() ? (0, funcs_1.random)([
+            "Have a holly jolly Christmas :) <3",
+            "I really hope everyone is jolly for the season! :D",
+            "All I want for Christmaaaaaaas is everyone having a fun time! :)",
+            "Remember to be nice in chat: Santa is watching! <3",
+            "All I want for Christmas is Fish! >|||>",
+        ]) : "I really hope everyone is having a fun time :) <3"; },
         messageShort: function () { return "I hope we're all having a fun time :) <3"; },
-        highlight: function () { return "[#f456f]"; },
-        // 	`[#22AA22]Merry [#EC4444]Christmas!`,
-        // 	`[gold]Happy Holidays! [white]•*•☃*•`,
-        // 	`[gold]Happy Hanukkah!`,
-        // 	`[#EC4444]May your days be merry and bright!`,
-        // 	`[gold]Merry Fishmas! >|||> [white]☃`,
-        // 	`[gold]Deck the halls with lots of fun!`,
-        // 	`[gold]>|||> Fish wishes you [#22AA22]a merry Christmas!`,
-        // ]),
-        // chatFilterReplacement: {
-        // 	message: () => random([
-        // 		`Have a holly jolly Christmas :) <3`,
-        // 		`I really hope everyone is jolly for the season! :D`,
-        // 		`All I want for Christmaaaaaaas is everyone having a fun time! :)`,
-        // 		`Remember to be nice in chat: Santa is watching! <3`,
-        // 		`All I want for Christmas is Fish! >|||>`,
-        // 	]),
-        // 	highlight: () => random([
-        // 		`[#22AA22]`, `[#EC4444]`, `[#FFFFFF]`
-        // 	]),
+        highlight: function () { return exports.Mode.isChristmas() ?
+            (0, funcs_1.random)(["[#22AA22]", "[#EC4444]", "[#FFFFFF]"])
+            : "[#f456f]"; },
     },
     dataFetchFailed: "[scarlet]\u26A0 Data fetch failed!\n[white]Please disconnect and rejoin the server if you encounter further issues, such as missing rank or statistics.",
     selectorsHelp: "[coral]-- General selectors --\nThese selectors can be used for any command.\n[accent]@[]: Placeholder. You will be asked to enter the value later.\n[accent]@0[]: Negative placeholder. This specifies that you want to leave the argument empty.\n\n[coral]-- Player selectors --\nPlayer selectors can be used instead of a player name when specifying a player in a command.\n\n[accent]@cyrillic, @russian[]: Names containing Cyrillic letters\n[accent]@chinese, @cny[]: Names containing Chinese letters\n[accent]@japanese, @jpy[]: Names containing Japanese letters\n[accent]@korean, @kor[]: Names containing Korean letters\n[accent]@nonenglish, @noneng[]: Names containing any non-English characters\n[accent]@short[]: Short names\n\n[accent]@stopped, @marked[]: Marked griefers\n[accent]@muted[]: Muted players\n[accent]@=rank, @-rank, @+rank[]: Players with exactly, no more than, or at least the specified rank. Example: [accent]@+trusted[] selects all players with trusted rank or higher.\n\n[accent]@rand[]: Selects a random player.\n[accent]@s[]: Yourself.\n[accent]@cursor, @c[]: The closest player to your cursor.\n[accent]@h, @p[]: The closest player to your unit, except yourself.\n\n[accent]@offline, @off, @o[]: An offline player. Search by name with [accent]@offline[]:[gray]<NAME>[]\n[accent]@create[]: Creates a player data entry by UUID.\n[accent]@click[]: Run the command, then click a player's unit to select them.\n[accent]@recent[]: Selects players that were printed by the most recent command you run. For example, you can run /tilelog, click a tile, then use @recent."
