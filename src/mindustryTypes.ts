@@ -633,6 +633,7 @@ class Writes {
 }
 class Reads {
 	constructor(input: DataInputStream);
+	input: DataInputStream;
 	b():number;
 	b(length:number):number[];
 	bool():boolean;

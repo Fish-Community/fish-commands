@@ -1747,28 +1747,34 @@ Events.on(EventType.BlockBuildBeginEvent, function (e) {
         }
     }
 });
-Timer.schedule(function () {
+var vanishUpdateCounter = 0;
+Events.run(Trigger.afterGameUpdate, function () {
+    vanishUpdateCounter = (vanishUpdateCounter + 1) % 10;
     var seeOverrideNames = FishPlayer.players().filter(function (p) { return p.hasPerm("seeOverrideNames"); });
     var bypassVanish = FishPlayer.players().filter(function (p) { return p.hasPerm("bypassVanish"); });
     var adminHidden = FishPlayer.players().filter(function (p) { return !p.hasPerm("trusted"); });
-    FishPlayer.forEachPlayer(function (p) { return p.clearManagedLocalEntities(); });
+    if (vanishUpdateCounter == 0)
+        FishPlayer.forEachPlayer(function (p) { return p.clearManagedLocalEntities(); });
     if (bypassVanish.length > 0) {
         var fakePlayers_1 = FishPlayer.players()
             .filter(function (p) { return !p.showRankPrefix; })
-            .map(function (p) { var _a; return (_a = p.bypassVanishPlayer) !== null && _a !== void 0 ? _a : (p.bypassVanishPlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { name: p.unvanishedPrefixedName })); });
-        bypassVanish.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_1.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+            .map(function (p) { var _a; return (0, funcs_1.assign)((0, funcs_1.copyPlayer)(p.player, (_a = p.bypassVanishPlayer) !== null && _a !== void 0 ? _a : (p.bypassVanishPlayer = Player.create())), { name: p.unvanishedPrefixedName }); });
+        if (vanishUpdateCounter == 0)
+            bypassVanish.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_1.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
     }
     if (seeOverrideNames.length > 0) {
         var fakePlayers_2 = FishPlayer.players()
             .filter(function (p) { return p.overrideName != null; })
-            .map(function (p) { var _a; return (_a = p.overrideNamePlayer) !== null && _a !== void 0 ? _a : (p.overrideNamePlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { name: p.prefixedOverrideName })); });
-        seeOverrideNames.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_2.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+            .map(function (p) { var _a; return (0, funcs_1.assign)((0, funcs_1.copyPlayer)(p.player, (_a = p.overrideNamePlayer) !== null && _a !== void 0 ? _a : (p.overrideNamePlayer = Player.create())), { name: p.prefixedOverrideName }); });
+        if (vanishUpdateCounter == 0)
+            seeOverrideNames.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_2.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
     }
     if (adminHidden.length > 0) {
         var fakePlayers_3 = FishPlayer.players()
             .filter(function (p) { return !p.showRankPrefix && p.hasPerm("admin"); })
-            .map(function (p) { var _a; return (_a = p.adminVanishPlayer) !== null && _a !== void 0 ? _a : (p.adminVanishPlayer = (0, funcs_1.assign)((0, funcs_1.clonePlayer)(p.player), { admin: false })); });
-        adminHidden.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_3.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
+            .map(function (p) { var _a; return (0, funcs_1.assign)((0, funcs_1.copyPlayer)(p.player, (_a = p.adminVanishPlayer) !== null && _a !== void 0 ? _a : (p.adminVanishPlayer = Player.create())), { admin: false }); });
+        if (vanishUpdateCounter == 0)
+            adminHidden.forEach(function (p) { return p.addManagedLocalEntities(fakePlayers_3.filter(function (f) { return f.id != p.player.id; })); }); //don't include self
     }
-}, 1, 0.5);
+});
 var templateObject_1, templateObject_2;

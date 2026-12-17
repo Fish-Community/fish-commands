@@ -8,7 +8,7 @@ import { Automod, checkVPNAndJoins } from "/automod";
 import { FColor, Gamemode, Mode, prefixes, rules, stopAntiEvadeTime, text, tips } from "/config";
 import { FishCommandArgType, Perm, PermType } from "/frameworks/commands";
 import { Menu } from "/frameworks/menus";
-import { assign, clonePlayer, crash, Duration, parseError, search, setToArray, StringIO } from "/funcs";
+import { assign, copyPlayer, crash, Duration, parseError, search, setToArray, StringIO } from "/funcs";
 import { FishEvents, fishState, maxTime } from "/globals";
 import { PartialMapRun } from "/maps";
 import { Rank, RankName, RoleFlag, RoleFlagName } from "/ranks";
@@ -1469,27 +1469,30 @@ Events.on(EventType.BlockBuildBeginEvent, e => {
 	}
 });
 
-Timer.schedule(() => {
+let vanishUpdateCounter = 0;
+Events.run(Trigger.afterGameUpdate, () => {
+	vanishUpdateCounter = (vanishUpdateCounter + 1) % 10;
+
 	const seeOverrideNames = FishPlayer.players().filter(p => p.hasPerm("seeOverrideNames"));
 	const bypassVanish = FishPlayer.players().filter(p => p.hasPerm("bypassVanish"));
 	const adminHidden = FishPlayer.players().filter(p => !p.hasPerm("trusted"));
-	FishPlayer.forEachPlayer(p => p.clearManagedLocalEntities());
+	if(vanishUpdateCounter == 0) FishPlayer.forEachPlayer(p => p.clearManagedLocalEntities());
 	if(bypassVanish.length > 0){
 		const fakePlayers = FishPlayer.players()
 			.filter((p):p is FishPlayer<true> & { overrideName: {} } => !p.showRankPrefix)
-			.map(p => p.bypassVanishPlayer ??= assign(clonePlayer(p.player), { name: p.unvanishedPrefixedName }));
-		bypassVanish.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+			.map(p => assign(copyPlayer(p.player, p.bypassVanishPlayer ??= Player.create()), { name: p.unvanishedPrefixedName }));
+		if(vanishUpdateCounter == 0) bypassVanish.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
 	}
 	if(seeOverrideNames.length > 0){
 		const fakePlayers = FishPlayer.players()
 			.filter((p):p is FishPlayer<true> & { overrideName: {} } => p.overrideName != null)
-			.map(p => p.overrideNamePlayer ??= assign(clonePlayer(p.player), { name: p.prefixedOverrideName }));
-		seeOverrideNames.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+			.map(p => assign(copyPlayer(p.player, p.overrideNamePlayer ??= Player.create()), { name: p.prefixedOverrideName }));
+		if(vanishUpdateCounter == 0) seeOverrideNames.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
 	}
 	if(adminHidden.length > 0){
 		const fakePlayers = FishPlayer.players()
 			.filter((p):p is FishPlayer<true> & { overrideName: {} } => !p.showRankPrefix && p.hasPerm("admin"))
-			.map(p => p.adminVanishPlayer ??= assign(clonePlayer(p.player), { admin: false }));
-		adminHidden.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
+			.map(p => assign(copyPlayer(p.player, p.adminVanishPlayer ??= Player.create()), { admin: false }));
+		if(vanishUpdateCounter == 0) adminHidden.forEach(p => p.addManagedLocalEntities(fakePlayers.filter(f => f.id != p.player.id))); //don't include self
 	}
-}, 1, 0.5);
+});

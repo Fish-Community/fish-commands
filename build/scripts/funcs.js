@@ -59,7 +59,7 @@ exports.search = search;
 exports.searchFixed = searchFixed;
 exports.resolveSearch = resolveSearch;
 exports.delay = delay;
-exports.clonePlayer = clonePlayer;
+exports.copyPlayer = copyPlayer;
 exports.assign = assign;
 var storedValues = {};
 /**
@@ -485,14 +485,20 @@ exports.DurationSecs = {
     days: function (x) { return x * 86400; },
     months: function (x) { return x * 2592000; },
 };
+//this mess is to reduce the number of allocations
+//since this function is called up to 3000 Hz
+var copyPlayersBytes = new ByteArrayOutputStream();
+var copyPlayersWrites = new Writes(new DataOutputStream(copyPlayersBytes));
+var copyPlayersReads = new Reads(null);
 /** Shallow copy */
-function clonePlayer(player) {
-    var bytes = new ByteArrayOutputStream();
-    player.write(new Writes(new DataOutputStream(bytes)));
-    var copy = Player.create();
-    copy.read(new Reads(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()))));
-    copy.id = player.id;
-    return copy;
+function copyPlayer(src, dest) {
+    if (dest === void 0) { dest = Player.create(); }
+    src.write(copyPlayersWrites);
+    copyPlayersReads.input = new DataInputStream(new ByteArrayInputStream(copyPlayersBytes.toByteArray()));
+    dest.read(copyPlayersReads);
+    copyPlayersBytes.reset();
+    dest.id = src.id;
+    return dest;
 }
 /** Do not pass anything other than object literals to props */
 function assign(object, props) {

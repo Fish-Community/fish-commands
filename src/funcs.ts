@@ -386,14 +386,19 @@ export const DurationSecs = {
 	months: x => x * 2592000,
 } satisfies Record<string, (x:number) => number>;
 
+//this mess is to reduce the number of allocations
+//since this function is called up to 3000 Hz
+const copyPlayersBytes = new ByteArrayOutputStream();
+const copyPlayersWrites = new Writes(new DataOutputStream(copyPlayersBytes));
+const copyPlayersReads = new Reads(null!);
 /** Shallow copy */
-export function clonePlayer(player:Player):Player {
-	const bytes = new ByteArrayOutputStream();
-	player.write(new Writes(new DataOutputStream(bytes)));
-	const copy = Player.create();
-	copy.read(new Reads(new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()))));
-	copy.id = player.id;
-	return copy;
+export function copyPlayer(src:Player, dest:Player = Player.create()){
+	src.write(copyPlayersWrites);
+	copyPlayersReads.input = new DataInputStream(new ByteArrayInputStream(copyPlayersBytes.toByteArray()));
+	dest.read(copyPlayersReads);
+	copyPlayersBytes.reset();
+	dest.id = src.id;
+	return dest;
 }
 
 /** Do not pass anything other than object literals to props */
