@@ -642,6 +642,7 @@ export class FishPlayer<Connected extends boolean = boolean> {
 		fishP.sneakybanned = false;
 		fishP.overrideNamePlayer = null;
 		fishP.bypassVanishPlayer = null;
+		fishP.adminVanishPlayer = null;
 
 		const currentRun = PartialMapRun.current?.startTime;
 		if(currentRun) Core.app.post(() => {

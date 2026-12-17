@@ -825,6 +825,7 @@ var FishPlayer = /** @class */ (function () {
         fishP.sneakybanned = false;
         fishP.overrideNamePlayer = null;
         fishP.bypassVanishPlayer = null;
+        fishP.adminVanishPlayer = null;
         var currentRun = (_a = maps_1.PartialMapRun.current) === null || _a === void 0 ? void 0 : _a.startTime;
         if (currentRun)
             Core.app.post(function () {
