@@ -70,6 +70,7 @@ type MenuConfirmProps = {
 	title?: string;
 	confirmText?: string;
 	cancelText?: string;
+	allowSkipConfirm?: boolean;
 };
 
 type MenuCancelOption = "reject" | "null";
@@ -228,8 +229,9 @@ export const Menu = {
 		title = "Confirm",
 		confirmText = "[green]Confirm",
 		cancelText = "[red]Cancel",
+		allowSkipConfirm = true,
 	}:MenuConfirmProps = {}){
-		if(Date.now() < target.skipConfirm) return;
+		if(Date.now() < target.skipConfirm && allowSkipConfirm) return;
 		return Menu.menu(
 			title, description, [confirmText, cancelText], target,
 			{ onCancel: "reject", cancelOptionId: 1 }
@@ -244,7 +246,6 @@ export const Menu = {
 		cancelText = "[green]Cancel",
 		...rest
 	}:MenuConfirmProps = {}){
-		if(Date.now() < target.skipConfirm) return;
 		return Menu.confirm(target, description, { cancelText, confirmText, ...rest });
 	},
 	/**
