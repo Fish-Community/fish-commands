@@ -750,6 +750,20 @@ function processChat(player, message, effects) {
     }
     if (message.startsWith("./"))
         message = message.replace("./", "/");
+    if (fishPlayer.hasPerm("viewUUIDs") &&
+        (!message.startsWith("/") || message.startsWith("/t ")) &&
+        fishPlayer.chatWarnIgnoredMessage != message &&
+        /\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)) {
+        if (effects) {
+            menus_1.Menu.confirmDangerous(fishPlayer, "[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?\n\n[lightgray]" + message, { allowSkipConfirm: false, confirmText: "[scarlet]Yes, send UUID in chat" }).then(function () {
+                fishPlayer.chatWarnIgnoredMessage = message;
+                NetClient.sendChatMessage(player, message);
+            }, function () {
+                player.sendMessage('[green]Cancelled.');
+            });
+        }
+        return null;
+    }
     if (!fishPlayer.hasPerm("chat")) {
         if (effects) {
             players_1.FishPlayer.messageMuted(player.name, message);

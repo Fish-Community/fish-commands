@@ -543,7 +543,7 @@ export function updateBans(message?:(player:mindustryPlayer) => string){
 }
 
 export function processChat(player:mindustryPlayer, message:string, effects = false){
-	const fishPlayer = FishPlayer.get(player);
+	const fishPlayer = FishPlayer.get(player) as FishPlayer<true>;
 	let highlight = fishPlayer.highlight;
 	let filterTripText;
 	const suspicious = fishPlayer.suspicionLevel() == 3;
@@ -571,6 +571,25 @@ export function processChat(player:mindustryPlayer, message:string, effects = fa
 	}
 
 	if(message.startsWith("./")) message = message.replace("./", "/");
+
+	if(fishPlayer.hasPerm("viewUUIDs") &&
+		(!message.startsWith("/") || message.startsWith("/t ")) &&
+		fishPlayer.chatWarnIgnoredMessage != message &&
+		/\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)){
+
+		if(effects){
+			Menu.confirmDangerous(fishPlayer,
+				"[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?\n\n[lightgray]" + message,
+				{ allowSkipConfirm: false, confirmText: "[scarlet]Yes, send UUID in chat" }
+			)!.then(() => {
+				fishPlayer.chatWarnIgnoredMessage = message;
+				NetClient.sendChatMessage(player, message);
+			}, () => {
+				player.sendMessage('[green]Cancelled.');
+			});
+		}
+		return null;
+	}
 
 	if(!fishPlayer.hasPerm("chat")){
 		if(effects){

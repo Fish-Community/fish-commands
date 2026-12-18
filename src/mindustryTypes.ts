@@ -57,6 +57,9 @@ const Strings: {
 const NetServer: {
 	kickDuration: number;
 };
+const NetClient: {
+	sendChatMessage(player:mindustryPlayer, message:string):void;
+};
 class Rules {
 	constructor();
 	mode(): Gamemode;

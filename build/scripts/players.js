@@ -209,6 +209,7 @@ var FishPlayer = /** @class */ (function () {
         this.bypassVanishPlayer = null;
         /** Used to hide the admin icon for vanish */
         this.adminVanishPlayer = null;
+        this.chatWarnIgnoredMessage = null;
         /** The effective original name. Usually the same as originalName, but can be modified by filters and commands. */
         this.name = "Unnamed player [ERROR}";
         this.overrideName = null;

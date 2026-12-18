@@ -140,6 +140,7 @@ export class FishPlayer<Connected extends boolean = boolean> {
 	bypassVanishPlayer: Player | null = null;
 	/** Used to hide the admin icon for vanish */
 	adminVanishPlayer: Player | null = null;
+	chatWarnIgnoredMessage: string | null = null;
 	//#endregion
 	
 	//#region Stored data
