@@ -54,23 +54,33 @@ var Promise = /** @class */ (function () {
         var _a = Promise.withResolvers(), promise = _a.promise, resolve = _a.resolve, reject = _a.reject;
         if (onFulfilled) {
             this.resolveHandlers.push(function (value) {
-                var result = onFulfilled(value);
-                if (result instanceof Promise) {
-                    result.then(function (nextResult) { return resolve(nextResult); });
+                try {
+                    var result = onFulfilled(value);
+                    if (result instanceof Promise) {
+                        result.then(function (nextResult) { return resolve(nextResult); });
+                    }
+                    else {
+                        resolve(result);
+                    }
                 }
-                else {
-                    resolve(result);
+                catch (err) {
+                    reject(err); //unsound!
                 }
             });
         }
         if (onRejected) {
             this.rejectHandlers.push(function (value) {
-                var result = onRejected(value);
-                if (result instanceof Promise) {
-                    result.then(function (nextResult) { return resolve(nextResult); });
+                try {
+                    var result = onRejected(value);
+                    if (result instanceof Promise) {
+                        result.then(function (nextResult) { return resolve(nextResult); });
+                    }
+                    else {
+                        resolve(result);
+                    }
                 }
-                else {
-                    resolve(result);
+                catch (err) {
+                    reject(err); //unsound!
                 }
             });
         }
@@ -84,12 +94,17 @@ var Promise = /** @class */ (function () {
     Promise.prototype.catch = function (onRejected) {
         var _a = Promise.withResolvers(), promise = _a.promise, resolve = _a.resolve, reject = _a.reject;
         this.rejectHandlers.push(function (value) {
-            var result = onRejected(value);
-            if (result instanceof Promise) {
-                result.then(function (nextResult) { return resolve(nextResult); });
+            try {
+                var result = onRejected(value);
+                if (result instanceof Promise) {
+                    result.then(function (nextResult) { return resolve(nextResult); });
+                }
+                else {
+                    resolve(result);
+                }
             }
-            else {
-                resolve(result);
+            catch (err) {
+                reject(err); //unsound!
             }
         });
         //If the original promise resolves successfully, the new one also needs to resolve

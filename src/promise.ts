@@ -61,22 +61,30 @@ export class Promise<TResolve, TReject> {
 		const {promise, resolve, reject} = Promise.withResolvers<TResolve | UResolve1 | UResolve2, TReject | UReject1 | UReject2>();
 		if(onFulfilled){
 			this.resolveHandlers.push(value => {
-				const result = onFulfilled(value);
-				if(result instanceof Promise){
-					result.then(nextResult => resolve(nextResult));
-				} else {
-					resolve(result);
+				try {
+					const result = onFulfilled(value);
+					if(result instanceof Promise){
+						result.then(nextResult => resolve(nextResult));
+					} else {
+						resolve(result);
+					}
+				} catch(err){
+					reject(err as never); //unsound!
 				}
 			});
 		}
 		if(onRejected){
 			this.rejectHandlers.push(
 				value => {
-					const result = onRejected(value);
-					if(result instanceof Promise){
-						result.then(nextResult => resolve(nextResult));
-					} else {
-						resolve(result);
+					try {
+						const result = onRejected(value);
+						if(result instanceof Promise){
+							result.then(nextResult => resolve(nextResult));
+						} else {
+							resolve(result);
+						}
+					} catch(err){
+						reject(err as never); //unsound!
 					}
 				}
 			);
@@ -93,11 +101,15 @@ export class Promise<TResolve, TReject> {
 		const {promise, resolve, reject} = Promise.withResolvers<TResolve | UResolve, UReject>();
 		this.rejectHandlers.push(
 			value => {
-				const result = onRejected(value);
-				if(result instanceof Promise){
-					result.then(nextResult => resolve(nextResult));
-				} else {
-					resolve(result);
+				try {
+					const result = onRejected(value);
+					if(result instanceof Promise){
+						result.then(nextResult => resolve(nextResult));
+					} else {
+						resolve(result);
+					}
+				} catch(err){
+					reject(err as never); //unsound!
 				}
 			}
 		);
