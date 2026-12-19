@@ -68,6 +68,9 @@ export async function handleMessage(sender: Player, message: string) {
 		}
 		sendNoTranslations(sender, message, formatted, null);
 		return;
+	} else if(cleanedMessage.trim().length == 0){
+		sendNoTranslations(sender, message, formatted, null);
+		return;
 	}
 
 	const languagesToFetch:string[] = [];

@@ -158,6 +158,12 @@ function handleMessage(sender, message) {
                     sendNoTranslations(sender, message, formatted, null);
                     return [2 /*return*/];
                 case 5:
+                    if (cleanedMessage.trim().length == 0) {
+                        sendNoTranslations(sender, message, formatted, null);
+                        return [2 /*return*/];
+                    }
+                    _f.label = 6;
+                case 6:
                     languagesToFetch = [];
                     exports.playerLanguageCache.each(function (lang, players) {
                         if (!disabledLanguages.includes(lang) &&
@@ -168,12 +174,12 @@ function handleMessage(sender, message) {
                     });
                     sendCachedTranslations(sender, message, cleanedMessage, formatted, languagesToFetch);
                     sendNoTranslations(sender, message, formatted, disabledLanguages);
-                    if (!languagesToFetch.length) return [3 /*break*/, 9];
-                    _f.label = 6;
-                case 6:
-                    _f.trys.push([6, 8, , 9]);
-                    return [4 /*yield*/, requestTranslate(cleanedMessage, languagesToFetch)];
+                    if (!languagesToFetch.length) return [3 /*break*/, 10];
+                    _f.label = 7;
                 case 7:
+                    _f.trys.push([7, 9, , 10]);
+                    return [4 /*yield*/, requestTranslate(cleanedMessage, languagesToFetch)];
+                case 8:
                     result = _f.sent();
                     sendTranslatedMessages(sender, cleanedMessage, message, formatted, result);
                     try {
@@ -189,12 +195,12 @@ function handleMessage(sender, message) {
                         }
                         finally { if (e_1) throw e_1.error; }
                     }
-                    return [3 /*break*/, 9];
-                case 8:
+                    return [3 /*break*/, 10];
+                case 9:
                     _d = _f.sent();
                     sendNoTranslations(sender, message, formatted, languagesToFetch);
-                    return [3 /*break*/, 9];
-                case 9: return [2 /*return*/];
+                    return [3 /*break*/, 10];
+                case 10: return [2 /*return*/];
             }
         });
     });
