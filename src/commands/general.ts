@@ -1371,18 +1371,19 @@ Win rate: ${stats.gamesWon / stats.gamesFinished}`
 		perm: Perm.none,
 		async handler({args: {name = "", verbose = false}, sender, f, output, copy}){
 			name = Strings.stripColors(name.toLowerCase());
-			
-			const matching = Achievement.all.filter(a => Strings.stripColors(a.name).toLowerCase().includes(name));
+
+			let matching = Achievement.all.filter(a => Strings.stripColors(a.name).toLowerCase().includes(name));
+			if(matching.length == 0)
+				matching = Achievement.all.filter(a => Strings.stripColors(a.description).toLowerCase().includes(name));
 			if(matching.length == 0)
 				fail(f`No achievements found with name ${name}. To view all achievements, run [accent]/achievements[].`);
 			const achievement = matching.length > 2 ?
 				await Menu.pagedList(sender, "Achievement", "Select an achievement to view", matching, {
-					onCancel: "reject",
 					columns: 2,
 					optionStringifier: a => `${a.icon}[] ${a.name}`
 				})
 			: matching[0];
-			
+
 			output(FColor.achievement`\
 Achievement ${achievement.icon} ${copy(achievement.name)}
 [white]--------------[]

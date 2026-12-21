@@ -1636,10 +1636,11 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                             name = Strings.stripColors(name.toLowerCase());
                             matching = achievements_1.Achievement.all.filter(function (a) { return Strings.stripColors(a.name).toLowerCase().includes(name); });
                             if (matching.length == 0)
+                                matching = achievements_1.Achievement.all.filter(function (a) { return Strings.stripColors(a.description).toLowerCase().includes(name); });
+                            if (matching.length == 0)
                                 (0, commands_1.fail)(f(templateObject_22 || (templateObject_22 = __makeTemplateObject(["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."], ["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."])), name));
                             if (!(matching.length > 2)) return [3 /*break*/, 2];
                             return [4 /*yield*/, menus_1.Menu.pagedList(sender, "Achievement", "Select an achievement to view", matching, {
-                                    onCancel: "reject",
                                     columns: 2,
                                     optionStringifier: function (a) { return "".concat(a.icon, "[] ").concat(a.name); }
                                 })];
