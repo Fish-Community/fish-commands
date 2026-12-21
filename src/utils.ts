@@ -578,6 +578,35 @@ export function filterMessage(fishPlayer:FishPlayer<true>, message:string, effec
 	return false;
 }
 
+function confirmMessageMenu(player:FishPlayer<true>, message:string, warning:string, confirmText:string){
+	Menu.confirmDangerous(player,
+		warning + "\n\n[lightgray]" + message,
+		{ allowSkipConfirm: false, confirmText }
+	)!.then(() => {
+		player.chatWarnIgnoredMessage = message;
+		NetClient.sendChatMessage(player.player, message);
+	}, () => {
+		player.sendMessage('[green]Cancelled.');
+	});
+}
+
+export function checkConfirmMessage(player:FishPlayer<true>, message:string, effects = false){
+	if((!message.startsWith("/") || message.startsWith("/t ")) && player.chatWarnIgnoredMessage != message){
+		if(player.hasPerm("viewUUIDs") && /\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)){
+			if(effects){
+				confirmMessageMenu(player, message, "[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?", "[scarlet]Yes, send UUID in chat");
+			}
+			return true;
+		}
+		if(player.hasPerm("viewIPs") && /(?:^|[^.0-9])\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?:[^:/.0-9]|$)/.test(message)){
+			if(effects){
+				confirmMessageMenu(player, message, "[orange]Your last message appears to send an IP in chat. Are you really sure you want to do this?", "[scarlet]Yes, send IP in chat");
+			}
+			return true;
+		}
+	}
+}
+
 export function processChat(player:mindustryPlayer, message:string, effects = false){
 	const fishPlayer = FishPlayer.get(player) as FishPlayer<true>;
 	let highlight = fishPlayer.highlight;
@@ -589,24 +618,7 @@ export function processChat(player:mindustryPlayer, message:string, effects = fa
 
 	if(message.startsWith("./")) message = message.replace("./", "/");
 
-	if(fishPlayer.hasPerm("viewUUIDs") &&
-		(!message.startsWith("/") || message.startsWith("/t ")) &&
-		fishPlayer.chatWarnIgnoredMessage != message &&
-		/\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)){
-
-		if(effects){
-			Menu.confirmDangerous(fishPlayer,
-				"[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?\n\n[lightgray]" + message,
-				{ allowSkipConfirm: false, confirmText: "[scarlet]Yes, send UUID in chat" }
-			)!.then(() => {
-				fishPlayer.chatWarnIgnoredMessage = message;
-				NetClient.sendChatMessage(player, message);
-			}, () => {
-				player.sendMessage('[green]Cancelled.');
-			});
-		}
-		return null;
-	}
+	if(checkConfirmMessage(fishPlayer, message, effects)) return null;
 
 	if(!fishPlayer.hasPerm("chat")){
 		if(effects){

@@ -151,6 +151,7 @@ exports.outputMessage = outputMessage;
 exports.outputConsole = outputConsole;
 exports.updateBans = updateBans;
 exports.filterMessage = filterMessage;
+exports.checkConfirmMessage = checkConfirmMessage;
 exports.processChat = processChat;
 exports.getIPRange = getIPRange;
 exports.getHash = getHash;
@@ -770,6 +771,31 @@ function filterMessage(fishPlayer, message, effects, wordList) {
     }
     return false;
 }
+function confirmMessageMenu(player, message, warning, confirmText) {
+    menus_1.Menu.confirmDangerous(player, warning + "\n\n[lightgray]" + message, { allowSkipConfirm: false, confirmText: confirmText }).then(function () {
+        player.chatWarnIgnoredMessage = message;
+        NetClient.sendChatMessage(player.player, message);
+    }, function () {
+        player.sendMessage('[green]Cancelled.');
+    });
+}
+function checkConfirmMessage(player, message, effects) {
+    if (effects === void 0) { effects = false; }
+    if ((!message.startsWith("/") || message.startsWith("/t ")) && player.chatWarnIgnoredMessage != message) {
+        if (player.hasPerm("viewUUIDs") && /\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)) {
+            if (effects) {
+                confirmMessageMenu(player, message, "[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?", "[scarlet]Yes, send UUID in chat");
+            }
+            return true;
+        }
+        if (player.hasPerm("viewIPs") && /(?:^|[^.0-9])\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?:[^:/.0-9]|$)/.test(message)) {
+            if (effects) {
+                confirmMessageMenu(player, message, "[orange]Your last message appears to send an IP in chat. Are you really sure you want to do this?", "[scarlet]Yes, send IP in chat");
+            }
+            return true;
+        }
+    }
+}
 function processChat(player, message, effects) {
     if (effects === void 0) { effects = false; }
     var fishPlayer = players_1.FishPlayer.get(player);
@@ -780,20 +806,8 @@ function processChat(player, message, effects) {
     }
     if (message.startsWith("./"))
         message = message.replace("./", "/");
-    if (fishPlayer.hasPerm("viewUUIDs") &&
-        (!message.startsWith("/") || message.startsWith("/t ")) &&
-        fishPlayer.chatWarnIgnoredMessage != message &&
-        /\b([a-zA-Z0-9+/]{22}==|[a-zA-Z0-9+/]{11}=)/.test(message)) {
-        if (effects) {
-            menus_1.Menu.confirmDangerous(fishPlayer, "[orange]Your last message appears to send a UUID in chat. Are you really sure you want to do this?\n\n[lightgray]" + message, { allowSkipConfirm: false, confirmText: "[scarlet]Yes, send UUID in chat" }).then(function () {
-                fishPlayer.chatWarnIgnoredMessage = message;
-                NetClient.sendChatMessage(player, message);
-            }, function () {
-                player.sendMessage('[green]Cancelled.');
-            });
-        }
+    if (checkConfirmMessage(fishPlayer, message, effects))
         return null;
-    }
     if (!fishPlayer.hasPerm("chat")) {
         if (effects) {
             players_1.FishPlayer.messageMuted(player.name, message);
