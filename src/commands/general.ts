@@ -824,11 +824,11 @@ Please stop attacking and [lime]build defenses[] first!`
 					return waveUnits.contains(boolf<Unit>(u => !u.dead && u.team == Vars.state.rules.waveTeam));
 				},
 				manager: new VoteManager<number>(Duration.minutes(1.5))
-					.on("success", (t) => skipWaves(t.session!.data, true))
+					.on("success", (_, data) => skipWaves(data, true))
 					.on("vote passed", () => Call.sendMessage('VNW: [green]Vote passed, skipping to next wave.'))
 					.on("vote failed", () => Call.sendMessage('VNW: [red]Vote failed.'))
-					.on("player vote change", (t, player) => Call.sendMessage(`VNW: ${player.name} [white] has voted on skipping [accent]${t.session!.data}[white] wave(s). [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
-					.on("player vote removed", (t, player) => Call.sendMessage(`VNW: ${player.name} [white] has left. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`)),
+					.on("player vote change", (t, data, player) => Call.sendMessage(`VNW: ${player.name} [white] has voted on skipping [accent]${data}[white] wave(s). [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
+					.on("player vote removed", (t, data, player) => Call.sendMessage(`VNW: ${player.name} [white] has left. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`)),
 			};
 		},
 		requirements: [Req.cooldown(3000), Req.integerRange("waves", 1, 15), Req.mode("survival", "testsrv"), Req.gameRunning],
@@ -884,8 +884,8 @@ Please stop attacking and [lime]build defenses[] first!`
 				.on("success", () => neutralGameover())
 				.on("vote passed", () => Call.sendMessage(`RTV: [green]Vote has passed, changing map.`))
 				.on("vote failed", () => Call.sendMessage(`RTV: [red]Vote failed.`))
-				.on("player vote change", (t, player, oldVote, newVote) => Call.sendMessage(`RTV: ${player.name}[white] ${oldVote == newVote ? "still " : ""}wants to change the map. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
-				.on("player vote removed", (t, player) => Call.sendMessage(`RTV: ${player.name}[white] has left the game. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
+				.on("player vote change", (t, _, player, oldVote, newVote) => Call.sendMessage(`RTV: ${player.name}[white] ${oldVote == newVote ? "still " : ""}wants to change the map. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
+				.on("player vote removed", (t, _, player) => Call.sendMessage(`RTV: ${player.name}[white] has left the game. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
 		}),
 		requirements: [Req.cooldown(10000), Req.gameRunning],
 		handler({sender, data:{manager}}){
@@ -1078,10 +1078,10 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 				.on("vote failed", t => t.messageEligibleVoters(
 					prefix + `Team ${team.coloredName()} has chosen not to forfeit this match.`
 				))
-				.on("player vote change", (t, player, oldVote, newVote) => t.messageEligibleVoters(
+				.on("player vote change", (t, _, player, oldVote, newVote) => t.messageEligibleVoters(
 					prefix + `${player.name}[white] ${oldVote == newVote ? "still " : ""}wants to forfeit this match. [orange]${t.currentVotes()}[white] votes, [orange]${t.requiredVotes()}[white] required.`
 				))
-				.on("player vote removed", (t, player) => t.messageEligibleVoters(
+				.on("player vote removed", (t, _, player) => t.messageEligibleVoters(
 					prefix + `Player ${player.name}[white] has left the game. [orange]${t.currentVotes()}[white] votes, [orange]${t.requiredVotes()}[white] required.`
 				))
 		);

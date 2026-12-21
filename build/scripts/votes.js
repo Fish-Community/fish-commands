@@ -116,8 +116,8 @@ var VoteManager = /** @class */ (function (_super) {
         var oldVote = this.session.votes.get(player.uuid);
         this.session.votes.set(player.uuid, newVote);
         if (oldVote == null)
-            this.fire("player vote", [player, newVote]);
-        this.fire("player vote change", [player, oldVote !== null && oldVote !== void 0 ? oldVote : 0, newVote]);
+            this.fire("player vote", [this.session.data, player, newVote]);
+        this.fire("player vote change", [this.session.data, player, oldVote !== null && oldVote !== void 0 ? oldVote : 0, newVote]);
         if (Date.now() - globals_1.fishState.startTime < 3000)
             Timer.schedule(function () { return _this._checkVote(false); }, 3);
         else
@@ -129,17 +129,19 @@ var VoteManager = /** @class */ (function (_super) {
         var vote = this.session.votes.get(fishP.uuid);
         if (vote) {
             this.session.votes.delete(fishP.uuid);
-            this.fire("player vote removed", [fishP, vote]);
+            this.fire("player vote removed", [this.session.data, fishP, vote]);
             this._checkVote(false);
         }
     };
     /** Does not fire the events used to display messages, please print one before calling this */
     VoteManager.prototype.forceVote = function (outcome) {
+        if (!this.session)
+            return;
         if (outcome) {
-            this.fire("success", [true]);
+            this.fire("success", [this.session.data, true]);
         }
         else {
-            this.fire("fail", [true]);
+            this.fire("fail", [this.session.data, true]);
         }
         this.resetVote();
     };
@@ -206,13 +208,13 @@ var VoteManager = /** @class */ (function (_super) {
         var votes = this.currentVotes();
         var required = this.requiredVotes();
         if (votes >= required) {
-            this.fire("success", [false]);
-            this.fire("vote passed", [votes, required]);
+            this.fire("success", [this.session.data, false]);
+            this.fire("vote passed", [this.session.data, votes, required]);
             this.resetVote();
         }
         else if (end) {
-            this.fire("fail", [false]);
-            this.fire("vote failed", [votes, required]);
+            this.fire("fail", [this.session.data, false]);
+            this.fire("vote failed", [this.session.data, votes, required]);
             this.resetVote();
         }
     };
