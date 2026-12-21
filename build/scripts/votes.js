@@ -64,24 +64,22 @@ var players_1 = require("/players");
 /** Manages a vote. */
 var VoteManager = /** @class */ (function (_super) {
     __extends(VoteManager, _super);
-    function VoteManager(voteTime, goal, isEligible, isCounted) {
+    function VoteManager(voteTime, goal, isEligible, isCounted, endImmediately) {
         if (goal === void 0) { goal = ["fractionOfVoters", 0.50001]; }
         if (isEligible === void 0) { isEligible = function () { return true; }; }
         if (isCounted === void 0) { isCounted = function (fishP) { return !fishP.afk(); }; }
+        if (endImmediately === void 0) { endImmediately = true; }
         var _this = _super.call(this) || this;
         _this.voteTime = voteTime;
         _this.goal = goal;
         _this.isEligible = isEligible;
         _this.isCounted = isCounted;
+        _this.endImmediately = endImmediately;
         /** The ongoing voting session, if there is one. */
         _this.session = null;
         if (goal[0] == "fractionOfVoters") {
             if (goal[1] < 0 || goal[1] > 1)
                 (0, funcs_1.crash)("Invalid goal: fractionOfVoters must be between 0 and 1 inclusive");
-        }
-        else if (goal[0] == "absolute") {
-            if (goal[1] < 0)
-                (0, funcs_1.crash)("Invalid goal: absolute must be greater than 0");
         }
         Events.on(EventType.PlayerLeave, function (_a) {
             var player = _a.player;
@@ -168,8 +166,8 @@ var VoteManager = /** @class */ (function (_super) {
     };
     VoteManager.prototype.requiredVotes = function () {
         var _this = this;
-        if (this.goal[0] == "absolute") {
-            return this.goal[1];
+        if (this.goal[0] == "custom") {
+            return this.goal[1]();
         }
         else {
             if (!this.session)
@@ -222,7 +220,7 @@ var VoteManager = /** @class */ (function (_super) {
             return;
         var votes = this.currentVotes();
         var required = this.requiredVotes();
-        if (votes >= required) {
+        if (votes >= required && (this.endImmediately || end)) {
             this.fire("success", [this.session.data, false]);
             this.fire("vote passed", [this.session.data, votes, required]);
             this.resetVote();

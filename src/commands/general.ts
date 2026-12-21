@@ -900,7 +900,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		}
 		const votekickmanager = new VoteManager<[target: FishPlayer<true>, initiator: FishPlayer<true>]>(
 			Duration.seconds(22),
-			["absolute", 3],
+			["custom", () => Groups.player.size() <= 4 ? 2 : Groups.player.size() <= 12 ? 3 : 4],
 			//this line is still necessary to count votes correctly if a player changes team
 			(fishP, [target]) => (fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")) && fishP != target
 		)

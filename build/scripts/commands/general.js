@@ -1135,7 +1135,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
         function voteChangeMessage(player, target, votes, requiredVotes) {
             return "[lightgray]".concat(player, "[lightgray] has voted on kicking[orange] ").concat(target.prefixedName, "[lightgray].[accent] (").concat(votes, "/").concat(requiredVotes, ")\n[lightgray]Type[orange] /vote <y/n>[] to agree.");
         }
-        var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["absolute", 3], 
+        var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["custom", function () { return Groups.player.size() <= 4 ? 2 : Groups.player.size() <= 12 ? 3 : 4; }], 
         //this line is still necessary to count votes correctly if a player changes team
         function (fishP, _a) {
             var _b = __read(_a, 1), target = _b[0];

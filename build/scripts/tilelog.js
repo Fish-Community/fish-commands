@@ -318,10 +318,7 @@ function writeEntry(entry, writes) {
     }
     var diff = Date.now() - entry.time;
     writes.l(Math.floor(diff / 1000)); //subtracted from current time to make unsynced clocks work
-    writes.i(diff % 1000); //we don't care
-    //TEMPORARY FIX TODO REMOVE
-    if (entry.action == "killed" && entry.type < 5000)
-        entry.action = "destroyed";
+    writes.i(diff % 1000); //we don't care about nanoseconds
     writes.b({
         built: 0,
         broke: 1,

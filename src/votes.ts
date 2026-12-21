@@ -33,15 +33,14 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 
 	constructor(
 		public voteTime:number,
-		public goal:["fractionOfVoters", number] | ["absolute", number] = ["fractionOfVoters", 0.50001],
+		public goal:["fractionOfVoters", number] | ["custom", () => number] = ["fractionOfVoters", 0.50001],
 		public isEligible:(fishP:FishPlayer<true>, data: SessionData) => boolean = () => true,
 		public isCounted:(fishP:FishPlayer<true>, data: SessionData) => boolean = (fishP) => !fishP.afk(),
+		public endImmediately = true,
 	){
 		super();
 		if(goal[0] == "fractionOfVoters"){
 			if(goal[1] < 0 || goal[1] > 1) crash(`Invalid goal: fractionOfVoters must be between 0 and 1 inclusive`);
-		} else if(goal[0] == "absolute"){
-			if(goal[1] < 0) crash(`Invalid goal: absolute must be greater than 0`);
 		}
 		Events.on(EventType.PlayerLeave, ({player}) => {
 			//Run once the player has been removed, but resolve the player first in case the connection gets nulled
@@ -114,8 +113,8 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 	}
 	
 	requiredVotes():number {
-		if(this.goal[0] == "absolute"){
-			return this.goal[1];
+		if(this.goal[0] == "custom"){
+			return this.goal[1]();
 		} else {
 			if(!this.session) return 1;
 			const numVoters = FishPlayer.getAllOnline().filter(p =>
@@ -148,7 +147,7 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 		if(!this.session) return;
 		const votes = this.currentVotes();
 		const required = this.requiredVotes();
-		if(votes >= required){
+		if(votes >= required && (this.endImmediately || end)){
 			this.fire("success", [this.session.data, false]);
 			this.fire("vote passed", [this.session.data, votes, required]);
 			this.resetVote();
