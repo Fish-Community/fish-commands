@@ -289,16 +289,16 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
     return __awaiter(this, void 0, void 0, function () {
         var outputArgs, argsQueue, _loop_1, _a, _b, _c, i, cmdArg, e_2_1;
         var e_2, _d;
-        var _e, _f, _g, _h, _j, _k;
-        return __generator(this, function (_l) {
-            switch (_l.label) {
+        var _e, _f, _g, _h, _j, _k, _l;
+        return __generator(this, function (_m) {
+            switch (_m.label) {
                 case 0:
                     outputArgs = {};
                     argsQueue = args.slice().reverse();
                     _loop_1 = function (i, cmdArg) {
-                        var arg, commonArgs, _m, options, uuid_1, player, info, data, needsConfirm, _o, left, right, r2, _p, _q, mouseX_1, mouseY_1, score_1, fishP, err_1, _r, mouseX_2, mouseY_2, closestPlayer, _s, x_1, y_1, query, rank_1, role_1, num, options_1, buttons, selection, num_1, number, _t, mouseX, mouseY, _u, x, y, _v, x, y, milliseconds, block;
-                        return __generator(this, function (_w) {
-                            switch (_w.label) {
+                        var arg, commonArgs, _o, options, uuid_1, player, info, data, needsConfirm, _p, left, right, r2, _q, _r, mouseX_1, mouseY_1, score_1, fishP, err_1, _s, mouseX_2, mouseY_2, closestPlayer, _t, x_1, y_1, query, rank_1, role_1, num, options_1, buttons, selection, num_1, number, _u, mouseX, mouseY, _v, x, y, _w, x, y, milliseconds, block;
+                        return __generator(this, function (_x) {
+                            switch (_x.label) {
                                 case 0:
                                     if (i == processedCmdArgs.length - 1 && variadicArgumentTypes.includes(cmdArg.type)) {
                                         arg = argsQueue.reverse().join(" ");
@@ -319,15 +319,15 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     if (!sender) return [3 /*break*/, 4];
                                     return [4 /*yield*/, menus_1.Menu.text("/".concat(commandName), "Specify a value for the argument \"".concat(cmdArg.name, "\""), sender)];
                                 case 3:
-                                    arg = _w.sent();
+                                    arg = _x.sent();
                                     return [3 /*break*/, 5];
                                 case 4:
                                     (0, errors_1.fail)("No value specified for arg ".concat(cmdArg.name, ". Did you type two spaces instead of one?"));
-                                    _w.label = 5;
+                                    _x.label = 5;
                                 case 5:
                                     commonArgs = [arg, cmdArg, sender, outputArgs];
-                                    _m = cmdArg.type;
-                                    switch (_m) {
+                                    _o = cmdArg.type;
+                                    switch (_o) {
                                         case "player": return [3 /*break*/, 6];
                                         case "playerOn": return [3 /*break*/, 6];
                                         case "team": return [3 /*break*/, 41];
@@ -358,7 +358,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                             return (0, errors_1.fail)("Network error while downloading fish player data for ".concat(uuid_1, ": ").concat((0, funcs_1.parseError)(err)));
                                         })];
                                 case 7:
-                                    data = _w.sent();
+                                    data = _x.sent();
                                     if (!data) return [3 /*break*/, 8];
                                     player = new players_1.FishPlayer(uuid_1, data, null);
                                     return [3 /*break*/, 11];
@@ -373,25 +373,25 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         (0, errors_1.fail)("Player with uuid \"".concat(uuid_1, "\" not found in the server or the database. Are you sure this UUID is correct? If so, specify \"@create:").concat(uuid_1, "\""));
                                     return [4 /*yield*/, menus_1.Menu.confirm(sender, "Player with uuid \"".concat(uuid_1, "\" not found in this server or the database. Are you sure this UUID is correct?"), { title: "Confirm UUID" })];
                                 case 10:
-                                    _w.sent();
+                                    _x.sent();
                                     info = Vars.netServer.admins.getInfo(uuid_1);
                                     player = players_1.FishPlayer.createFromInfo(info);
-                                    _w.label = 11;
+                                    _x.label = 11;
                                 case 11: return [3 /*break*/, 13];
                                 case 12:
                                     if (cmdArg.type == "playerOn" && !player.connected())
                                         (0, errors_1.fail)("This command only accepts online players.");
-                                    _w.label = 13;
+                                    _x.label = 13;
                                 case 13:
                                     options = player;
                                     return [3 /*break*/, 39];
                                 case 14:
                                     if (!arg.startsWith("@")) return [3 /*break*/, 38];
                                     needsConfirm = false;
-                                    _o = __read(Packages.java.lang.String(arg).split(":", 2), 2), left = _o[0], right = _o[1];
+                                    _p = __read(Packages.java.lang.String(arg).split(":", 2), 2), left = _p[0], right = _p[1];
                                     r2 = Packages.java.lang.String(right).split(":", 2)[1];
-                                    _p = left;
-                                    switch (_p) {
+                                    _q = left;
+                                    switch (_q) {
                                         case "@cyrillic": return [3 /*break*/, 15];
                                         case "@russian": return [3 /*break*/, 15];
                                         case "@china": return [3 /*break*/, 16];
@@ -461,7 +461,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     {
                                         if (!(sender === null || sender === void 0 ? void 0 : sender.unit()))
                                             (0, errors_1.fail)("You must have a unit to use the @c selector.");
-                                        _q = sender.player, mouseX_1 = _q.mouseX, mouseY_1 = _q.mouseY;
+                                        _r = sender.player, mouseX_1 = _r.mouseX, mouseY_1 = _r.mouseY;
                                         if (mouseX_1 == 0 && mouseY_1 == 0)
                                             (0, errors_1.fail)("Unable to read your cursor position. (It says it's exactly at 0,0)");
                                         needsConfirm = true;
@@ -471,7 +471,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         needsConfirm = true;
                                         return [3 /*break*/, 37];
                                     }
-                                    _w.label = 26;
+                                    _x.label = 26;
                                 case 26:
                                     {
                                         if (cmdArg.type == "playerOn")
@@ -500,7 +500,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         }
                                         return [3 /*break*/, 37];
                                     }
-                                    _w.label = 27;
+                                    _x.label = 27;
                                 case 27:
                                     if (!right)
                                         (0, errors_1.fail)("You must specify a UUID to create, like this: @create:hIg/eqXDgzcAAAAADqsSYw==");
@@ -508,15 +508,15 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     if (!!fishP.connected()) return [3 /*break*/, 31];
                                     if (cmdArg.type == "playerOn")
                                         (0, errors_1.fail)("This command only accepts online players.");
-                                    _w.label = 28;
+                                    _x.label = 28;
                                 case 28:
-                                    _w.trys.push([28, 30, , 31]);
+                                    _x.trys.push([28, 30, , 31]);
                                     return [4 /*yield*/, fishP.downloadData()];
                                 case 29:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 31];
                                 case 30:
-                                    err_1 = _w.sent();
+                                    err_1 = _x.sent();
                                     (0, errors_1.fail)("Network error while downloading fish player data for ".concat(right, ": ").concat((0, funcs_1.parseError)(err_1)));
                                     return [3 /*break*/, 31];
                                 case 31:
@@ -528,7 +528,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     sender.sendMessage("/".concat(commandName, ": Click a player's unit to select them."));
                                     return [4 /*yield*/, sender.waitForTap()];
                                 case 33:
-                                    _r = __read.apply(void 0, [(_w.sent()).map(function (t) { return t * 8; }), 2]), mouseX_2 = _r[0], mouseY_2 = _r[1];
+                                    _s = __read.apply(void 0, [(_x.sent()).map(function (t) { return t * 8; }), 2]), mouseX_2 = _s[0], mouseY_2 = _s[1];
                                     closestPlayer = Seq.with(players_1.FishPlayer.getAllOnline().filter(function (p) { return p.unit(); }))
                                         .min(floatf(function (p) { return Mathf.dst2(p.unit().x, p.unit().y, mouseX_2, mouseY_2); }));
                                     if (closestPlayer && Mathf.dst(closestPlayer.unit().x, closestPlayer.unit().y, mouseX_2, mouseY_2) > 32)
@@ -537,14 +537,14 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     return [3 /*break*/, 37];
                                 case 34:
                                     {
-                                        _s = (_g = (_f = sender === null || sender === void 0 ? void 0 : sender.player) === null || _f === void 0 ? void 0 : _f.unit()) !== null && _g !== void 0 ? _g : (0, errors_1.fail)("You must have a unit to use the @h selector."), x_1 = _s.x, y_1 = _s.y;
+                                        _t = (_g = (_f = sender === null || sender === void 0 ? void 0 : sender.player) === null || _f === void 0 ? void 0 : _f.unit()) !== null && _g !== void 0 ? _g : (0, errors_1.fail)("You must have a unit to use the @h selector."), x_1 = _t.x, y_1 = _t.y;
                                         needsConfirm = true;
                                         options = [
                                             Seq.with.apply(Seq, __spreadArray([], __read(players_1.FishPlayer.getAllOnline().filter(function (p) { return p.unit() && p !== sender; })), false)).min(floatf(function (p) { return Mathf.dst2(p.unit().x, p.unit().y, x_1, y_1); }))
                                         ];
                                         return [3 /*break*/, 37];
                                     }
-                                    _w.label = 35;
+                                    _x.label = 35;
                                 case 35:
                                     options = Array.from(sender ? sender.recentPlayers : exports.consoleState.recentPlayers);
                                     if (options.length == 0)
@@ -575,7 +575,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         }
                                     }
                                     (0, errors_1.fail)("Unknown selector ".concat(arg, "."));
-                                    _w.label = 37;
+                                    _x.label = 37;
                                 case 37:
                                     if (Array.isArray(options)) {
                                         if (options.length == 0)
@@ -586,13 +586,13 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     return [3 /*break*/, 39];
                                 case 38:
                                     options = players_1.FishPlayer.search(players_1.FishPlayer.getAllOnline(), arg);
-                                    _w.label = 39;
+                                    _x.label = 39;
                                 case 39: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([options], __read(commonArgs), false), [function (player) { return (player.marked() ? config_1.prefixes.marked : player.autoflagged ? config_1.prefixes.flagged : "") + (Strings.stripColors(player.name).length >= 3 ?
                                             player.name
                                             : (0, funcs_1.escapeStringColorsClient)(player.name)); },
                                         2], false))];
                                 case 40:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 41:
                                     num = void 0;
@@ -614,11 +614,11 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     ], false);
                                     return [4 /*yield*/, menus_1.Menu.raw("Select a team", "Select a team for the argument \"".concat(cmdArg.name, "\""), buttons, sender, { optionStringifier: function (t) { return t == "other" ? "Other..." : t.coloredName(); } })];
                                 case 43:
-                                    selection = _w.sent();
+                                    selection = _x.sent();
                                     if (!(selection == "other")) return [3 /*break*/, 45];
                                     return [4 /*yield*/, menus_1.Menu.text("Select a team", "Enter the team's ID\nYou can also specify [accent]#123[] in the command.", sender, { positiveIntegersOnly: true })];
                                 case 44:
-                                    num_1 = _w.sent();
+                                    num_1 = _x.sent();
                                     if (num_1 <= 255 && num_1 >= 0)
                                         outputArgs[cmdArg.name] = Team.all[num_1];
                                     else
@@ -626,27 +626,27 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     return [3 /*break*/, 46];
                                 case 45:
                                     outputArgs[cmdArg.name] = selection;
-                                    _w.label = 46;
+                                    _x.label = 46;
                                 case 46: return [3 /*break*/, 49];
                                 case 47: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([(0, utils_1.getTeam)(arg)], __read(commonArgs), false), [function (t) { return t.coloredName(); }], false))];
                                 case 48:
-                                    _w.sent();
-                                    _w.label = 49;
+                                    _x.sent();
+                                    _x.label = 49;
                                 case 49: return [3 /*break*/, 69];
                                 case 50:
                                     {
                                         number = Number(arg);
                                         if (isNaN(number)) {
                                             if (arg == "@c") {
-                                                _t = (_h = sender === null || sender === void 0 ? void 0 : sender.player) !== null && _h !== void 0 ? _h : (0, errors_1.fail)("You must have a player to use the @c selector."), mouseX = _t.mouseX, mouseY = _t.mouseY;
+                                                _u = (_h = sender === null || sender === void 0 ? void 0 : sender.player) !== null && _h !== void 0 ? _h : (0, errors_1.fail)("You must have a player to use the @c selector."), mouseX = _u.mouseX, mouseY = _u.mouseY;
                                                 if (mouseX == 0 && mouseY == 0)
                                                     (0, errors_1.fail)("Unable to read your cursor position. (Mindustry says it's exactly at 0,0)");
-                                                _u = __read([mouseX, mouseY].map(function (c) { return Math.round(c / 8); }), 2), x = _u[0], y = _u[1];
+                                                _v = __read([mouseX, mouseY].map(function (c) { return Math.round(c / 8); }), 2), x = _v[0], y = _v[1];
                                                 number = x;
                                                 argsQueue.push(String(y));
                                             }
                                             else if (arg == "@h") {
-                                                _v = (_k = (_j = sender === null || sender === void 0 ? void 0 : sender.player) === null || _j === void 0 ? void 0 : _j.unit()) !== null && _k !== void 0 ? _k : (0, errors_1.fail)("You must have a unit to use the @h selector."), x = _v.x, y = _v.y;
+                                                _w = (_k = (_j = sender === null || sender === void 0 ? void 0 : sender.player) === null || _j === void 0 ? void 0 : _j.unit()) !== null && _k !== void 0 ? _k : (0, errors_1.fail)("You must have a unit to use the @h selector."), x = _w.x, y = _w.y;
                                                 number = Math.round(x / 8);
                                                 argsQueue.push(String(Math.round(y / 8)));
                                             }
@@ -662,7 +662,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         outputArgs[cmdArg.name] = number;
                                         return [3 /*break*/, 69];
                                     }
-                                    _w.label = 51;
+                                    _x.label = 51;
                                 case 51:
                                     {
                                         milliseconds = (0, utils_1.parseTimeString)(arg);
@@ -671,34 +671,12 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         outputArgs[cmdArg.name] = milliseconds;
                                         return [3 /*break*/, 69];
                                     }
-                                    _w.label = 52;
+                                    _x.label = 52;
                                 case 52:
                                     outputArgs[cmdArg.name] = arg;
                                     return [3 /*break*/, 69];
                                 case 53:
-                                    switch (arg.toLowerCase()) {
-                                        case "true":
-                                        case "yes":
-                                        case "yeah":
-                                        case "ya":
-                                        case "ye":
-                                        case "t":
-                                        case "y":
-                                        case "1":
-                                            outputArgs[cmdArg.name] = true;
-                                            break;
-                                        case "false":
-                                        case "no":
-                                        case "nah":
-                                        case "nay":
-                                        case "nope":
-                                        case "f":
-                                        case "n":
-                                        case "0":
-                                            outputArgs[cmdArg.name] = false;
-                                            break;
-                                        default: (0, errors_1.fail)("Argument ".concat(arg, " is not a boolean. Try \"true\" or \"false\"."));
-                                    }
+                                    outputArgs[cmdArg.name] = (_l = (0, utils_1.getBool)(arg)) !== null && _l !== void 0 ? _l : (0, errors_1.fail)("Argument ".concat(arg, " is not a boolean. Try \"true\" or \"false\"."));
                                     return [3 /*break*/, 69];
                                 case 54:
                                     {
@@ -708,10 +686,10 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                         outputArgs[cmdArg.name] = block;
                                         return [3 /*break*/, 69];
                                     }
-                                    _w.label = 55;
+                                    _x.label = 55;
                                 case 55: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([(0, utils_1.getUnitType)(arg)], __read(commonArgs), false), [function (u) { return u.emoji() + (0, funcs_1.capitalizeText)(u.name); }], false))];
                                 case 56:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 57:
                                     if (!globals_1.uuidPattern.test(arg))
@@ -721,7 +699,7 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                 case 58: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([(0, utils_1.getMap)(arg)], __read(commonArgs), false), [function (r) { return r.name(); },
                                         2], false))];
                                 case 59:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 60:
                                     if (["rand", "random"].includes(arg === null || arg === void 0 ? void 0 : arg.toLowerCase())) {
@@ -731,47 +709,47 @@ function processArgs(args, processedCmdArgs, sender, commandName) {
                                     return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([(0, utils_1.getMap)(arg)], __read(commonArgs), false), [function (r) { return r.name(); },
                                             2], false))];
                                 case 61:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 62: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([ranks_1.Rank.search(arg)], __read(commonArgs), false), [function (r) { return r.coloredName(); }], false))];
                                 case 63:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 64: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([ranks_1.RoleFlag.search(arg)], __read(commonArgs), false), [function (f) { return f.coloredName(); }], false))];
                                 case 65:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 66: return [4 /*yield*/, disambiguateArgument.apply(void 0, __spreadArray(__spreadArray([(0, utils_1.getItem)(arg)], __read(commonArgs), false), [function (i) { return i.emoji() + (0, funcs_1.capitalizeText)(i.name, "-"); },
                                         2], false))];
                                 case 67:
-                                    _w.sent();
+                                    _x.sent();
                                     return [3 /*break*/, 69];
                                 case 68:
                                     cmdArg.type;
                                     (0, funcs_1.crash)("impossible");
-                                    _w.label = 69;
+                                    _x.label = 69;
                                 case 69: return [2 /*return*/];
                             }
                         });
                     };
-                    _l.label = 1;
+                    _m.label = 1;
                 case 1:
-                    _l.trys.push([1, 6, 7, 8]);
+                    _m.trys.push([1, 6, 7, 8]);
                     _a = __values(processedCmdArgs.entries()), _b = _a.next();
-                    _l.label = 2;
+                    _m.label = 2;
                 case 2:
                     if (!!_b.done) return [3 /*break*/, 5];
                     _c = __read(_b.value, 2), i = _c[0], cmdArg = _c[1];
                     return [5 /*yield**/, _loop_1(i, cmdArg)];
                 case 3:
-                    _l.sent();
-                    _l.label = 4;
+                    _m.sent();
+                    _m.label = 4;
                 case 4:
                     _b = _a.next();
                     return [3 /*break*/, 2];
                 case 5: return [3 /*break*/, 8];
                 case 6:
-                    e_2_1 = _l.sent();
+                    e_2_1 = _m.sent();
                     e_2 = { error: e_2_1 };
                     return [3 /*break*/, 8];
                 case 7:

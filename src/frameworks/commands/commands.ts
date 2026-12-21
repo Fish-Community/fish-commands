@@ -18,7 +18,7 @@ import { FishEvents, uuidPattern } from "/globals";
 import { FishPlayer } from "/players";
 import { Rank, RoleFlag } from "/ranks";
 import type { ClientCommandHandler, CommandArg, SearchResult, ServerCommandHandler } from "/types";
-import { getBlock, getItem, getMap, getTeam, getUnitType, outputConsole, outputFail, outputMessage, outputSuccess, parseTimeString } from "/utils";
+import { getBlock, getBool, getItem, getMap, getTeam, getUnitType, outputConsole, outputFail, outputMessage, outputSuccess, parseTimeString } from "/utils";
 
 const hiddenUnauthorizedMessage = "[scarlet]Unknown command. Check [lightgray]/help[scarlet].";
 
@@ -431,11 +431,7 @@ export async function processArgs(args: string[], processedCmdArgs: CommandArg[]
 				outputArgs[cmdArg.name] = arg;
 				break;
 			case "boolean":
-				switch(arg.toLowerCase()){
-					case "true": case "yes": case "yeah": case "ya": case "ye": case "t": case "y": case "1": outputArgs[cmdArg.name] = true; break;
-					case "false": case "no": case "nah": case "nay": case "nope": case "f": case "n": case "0": outputArgs[cmdArg.name] = false; break;
-					default: fail(`Argument ${arg} is not a boolean. Try "true" or "false".`);
-				}
+				outputArgs[cmdArg.name] = getBool(arg) ?? fail(`Argument ${arg} is not a boolean. Try "true" or "false".`);
 				break;
 			case "block": {
 				const block = getBlock(arg, "air");

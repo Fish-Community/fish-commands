@@ -405,6 +405,14 @@ export function getBlock(block:string, filter:"buildable" | "air" | "all"):Block
 	return `"${block}" is not a valid block.`;
 }
 
+export function getBool(input:string):boolean | null {
+	switch(input.toLowerCase()){
+		case "true": case "yes": case "yeah": case "ya": case "ye": case "t": case "y": case "1": return true;
+		case "false": case "no": case "nah": case "nay": case "nope": case "f": case "n": case "0": return false;
+		default: return null;
+	}
+}
+
 export function teleportPlayer(player:mindustryPlayer, to:mindustryPlayer){
 	Timer.schedule(() => {
 		const p = player.unit();

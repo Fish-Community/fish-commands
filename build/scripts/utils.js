@@ -132,6 +132,7 @@ exports.restartNow = restartNow;
 exports.isBuildable = isBuildable;
 exports.isMapValidForGamemode = isMapValidForGamemode;
 exports.getBlock = getBlock;
+exports.getBool = getBool;
 exports.teleportPlayer = teleportPlayer;
 exports.logErrors = logErrors;
 exports.definitelyRealMemoryCorruption = definitelyRealMemoryCorruption;
@@ -595,6 +596,27 @@ function getBlock(block, filter) {
     else if (block.includes("airblast"))
         return Blocks.blastDrill;
     return "\"".concat(block, "\" is not a valid block.");
+}
+function getBool(input) {
+    switch (input.toLowerCase()) {
+        case "true":
+        case "yes":
+        case "yeah":
+        case "ya":
+        case "ye":
+        case "t":
+        case "y":
+        case "1": return true;
+        case "false":
+        case "no":
+        case "nah":
+        case "nay":
+        case "nope":
+        case "f":
+        case "n":
+        case "0": return false;
+        default: return null;
+    }
 }
 function teleportPlayer(player, to) {
     Timer.schedule(function () {
