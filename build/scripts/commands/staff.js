@@ -854,7 +854,7 @@ exports.commands = (0, commands_1.commandList)({
                         case 1:
                             _c.sent();
                             count = team.data().buildings.size;
-                            team.data().buildings.each(function (b) { return !(b.block instanceof CoreBlock); }, function (b) { return b.tile.remove(); });
+                            team.data().buildings.select(function (b) { return !(b.block instanceof CoreBlock); }).each(function (b) { return b.tile.remove(); });
                             outputSuccess(f(templateObject_41 || (templateObject_41 = __makeTemplateObject(["Killed ", " buildings on ", "."], ["Killed ", " buildings on ", "."])), count, team));
                             return [3 /*break*/, 4];
                         case 2: return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, "This will kill [scarlet]every building[] except cores.", { confirmText: "[orange]Kill buildings[]" })];

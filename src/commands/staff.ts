@@ -571,7 +571,7 @@ export const commands = commandList({
 					{ confirmText: "[orange]Kill buildings[]" },
 				);
 				const count = team.data().buildings.size;
-				team.data().buildings.each(b => !(b.block instanceof CoreBlock), b => b.tile.remove());
+				team.data().buildings.select(b => !(b.block instanceof CoreBlock)).each(b => b.tile.remove());
 				outputSuccess(f`Killed ${count} buildings on ${team}.`);
 			} else {
 				await Menu.confirmDangerous(sender,
