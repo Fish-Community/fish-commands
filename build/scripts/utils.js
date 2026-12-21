@@ -150,6 +150,7 @@ exports.outputSuccess = outputSuccess;
 exports.outputMessage = outputMessage;
 exports.outputConsole = outputConsole;
 exports.updateBans = updateBans;
+exports.filterMessage = filterMessage;
 exports.processChat = processChat;
 exports.getIPRange = getIPRange;
 exports.getHash = getHash;
@@ -746,14 +747,12 @@ function updateBans(message) {
         }
     });
 }
-function processChat(player, message, effects) {
-    if (effects === void 0) { effects = false; }
-    var fishPlayer = players_1.FishPlayer.get(player);
-    var highlight = fishPlayer.highlight;
+/** Handles filtering a message from a fish player. Determines the correct strictness to use and optionally runs effects, such as the automatic mute. Called for chat messages and also votekick reasons. */
+function filterMessage(fishPlayer, message, effects, wordList) {
     var filterTripText;
     var suspicious = fishPlayer.suspicionLevel() == 3;
     if ((!fishPlayer.hasPerm("bypassChatFilter") || fishPlayer.chatStrictness == "strict")
-        && (filterTripText = matchFilter(message, fishPlayer.chatStrictness, suspicious))) {
+        && (filterTripText = matchFilter(message, wordList, suspicious))) {
         if (effects) {
             if (suspicious && removeFoosChars(message).split(" ")
                 .map(function (w) { return w.replace(/[-_.^*,]/g, ""); })
@@ -764,9 +763,18 @@ function processChat(player, message, effects) {
                     void fishPlayer.stop("automod", globals_1.maxTime, "Automatic stop due to suspicious activity", false);
                 }
             }
-            Log.info("Censored message from player ".concat(player.name, ": \"").concat((0, funcs_1.escapeStringColorsServer)(message), "\"; contained \"").concat(filterTripText, "\""));
+            Log.info("Censored message from player ".concat(fishPlayer.prefixedName, ": \"").concat((0, funcs_1.escapeStringColorsServer)(message), "\"; contained \"").concat(filterTripText, "\""));
             players_1.FishPlayer.messageStaff("[yellow]Censored message from player ".concat(fishPlayer.prefixedName, "[yellow]: \"").concat(message, "\" contained \"").concat(filterTripText, "\""));
         }
+        return true;
+    }
+    return false;
+}
+function processChat(player, message, effects) {
+    if (effects === void 0) { effects = false; }
+    var fishPlayer = players_1.FishPlayer.get(player);
+    var highlight = fishPlayer.highlight;
+    if (filterMessage(fishPlayer, message, effects, fishPlayer.chatStrictness)) {
         message = config_1.text.chatFilterReplacement.message();
         highlight !== null && highlight !== void 0 ? highlight : (highlight = config_1.text.chatFilterReplacement.highlight());
     }

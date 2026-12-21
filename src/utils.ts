@@ -550,14 +550,13 @@ export function updateBans(message?:(player:mindustryPlayer) => string){
 	});
 }
 
-export function processChat(player:mindustryPlayer, message:string, effects = false){
-	const fishPlayer = FishPlayer.get(player) as FishPlayer<true>;
-	let highlight = fishPlayer.highlight;
+/** Handles filtering a message from a fish player. Determines the correct strictness to use and optionally runs effects, such as the automatic mute. Called for chat messages and also votekick reasons. */
+export function filterMessage(fishPlayer:FishPlayer<true>, message:string, effects:boolean, wordList: "chat" | "strict" | "name"){
 	let filterTripText;
 	const suspicious = fishPlayer.suspicionLevel() == 3;
 	if(
 		(!fishPlayer.hasPerm("bypassChatFilter") || fishPlayer.chatStrictness == "strict")
-		&& (filterTripText = matchFilter(message, fishPlayer.chatStrictness, suspicious))
+		&& (filterTripText = matchFilter(message, wordList, suspicious))
 	){
 		if(effects){
 			if(
@@ -571,9 +570,19 @@ export function processChat(player:mindustryPlayer, message:string, effects = fa
 					void fishPlayer.stop("automod", maxTime, `Automatic stop due to suspicious activity`, false);
 				}
 			}
-			Log.info(`Censored message from player ${player.name}: "${escapeStringColorsServer(message)}"; contained "${filterTripText}"`);
+			Log.info(`Censored message from player ${fishPlayer.prefixedName}: "${escapeStringColorsServer(message)}"; contained "${filterTripText}"`);
 			FishPlayer.messageStaff(`[yellow]Censored message from player ${fishPlayer.prefixedName}[yellow]: "${message}" contained "${filterTripText}"`);
 		}
+		return true;
+	}
+	return false;
+}
+
+export function processChat(player:mindustryPlayer, message:string, effects = false){
+	const fishPlayer = FishPlayer.get(player) as FishPlayer<true>;
+	let highlight = fishPlayer.highlight;
+	
+	if(filterMessage(fishPlayer, message, effects, fishPlayer.chatStrictness)){
 		message = text.chatFilterReplacement.message();
 		highlight ??= text.chatFilterReplacement.highlight();
 	}

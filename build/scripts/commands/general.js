@@ -1199,6 +1199,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             }
             else {
                 votekickmanager.start(sender, 1, [target, reason]);
+                var filterMessage = (0, utils_1.matchFilter)(reason, "strict", false);
                 var message = "[lightgray]Reason:[orange] ".concat(reason, "[lightgray].");
                 if (sender.hasPerm("chat"))
                     Call.sendMessage(message);

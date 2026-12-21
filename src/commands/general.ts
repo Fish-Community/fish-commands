@@ -16,7 +16,7 @@ import { FishPlayer } from "/players";
 import { Rank, RoleFlag } from "/ranks";
 import { getTileHistory } from "/tilelog";
 import { getLanguageFromCache, isLanguageAvailable, Language, languageCache, setPlayerLanguageEntry } from "/translation";
-import { formatTime, formatTimeRelative, getBool, getColor, logAction, nearbyEnemyTile, neutralGameover, skipWaves, teleportPlayer } from "/utils";
+import { filterMessage, formatTime, formatTimeRelative, getBool, getColor, logAction, matchFilter, nearbyEnemyTile, neutralGameover, skipWaves, teleportPlayer } from "/utils";
 import { VoteManager } from "/votes";
 
 export const commands = commandList({
@@ -942,6 +942,9 @@ Please stop attacking and [lime]build defenses[] first!`
 				else votekickmanager.vote(sender, 1, null);
 			} else {
 				votekickmanager.start(sender, 1, [target, reason]);
+				if(filterMessage(sender, reason, true, "strict")){
+					reason = text.chatFilterReplacement.highlight() + text.chatFilterReplacement.message();
+				}
 				const message = `[lightgray]Reason:[orange] ${reason}[lightgray].`;
 				if(sender.hasPerm("chat")) Call.sendMessage(message);
 				else FishPlayer.messageMuted(message);
