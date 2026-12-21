@@ -932,6 +932,7 @@ Please stop attacking and [lime]build defenses[] first!`
 			args: ["target:playerOn", "reason:string"],
 			description: "Starts a vote to kick a player.",
 			perm: Perm.play,
+			data: votekickmanager,
 			handler({args: { target, reason }, sender, f}){
 				if(sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
 					fail(`You do not have permission to votekick players on other teams.`);
@@ -995,7 +996,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		description: "Vote on an active votekick.",
 		perm: Perm.votekick,
 		handler({sender, args: { vote }, allCommands, output}){
-			const votekickmanager = allCommands.votekick.data as VoteManager<any>;
+			const votekickmanager = allCommands.votekick.data as VoteManager<[target: FishPlayer<true>, initiator: FishPlayer<true>]>;
 			if(!votekickmanager.session) fail(`Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]`);
 
 			const canCancelBecauseInitiator = sender == votekickmanager.session.data[1] && sender.suspicionLevel() == 0;

@@ -1182,6 +1182,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             args: ["target:playerOn", "reason:string"],
             description: "Starts a vote to kick a player.",
             perm: commands_1.Perm.play,
+            data: votekickmanager,
             handler: function (_a) {
                 var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, f = _a.f;
                 if (sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
