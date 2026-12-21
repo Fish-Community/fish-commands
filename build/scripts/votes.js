@@ -100,7 +100,7 @@ var VoteManager = /** @class */ (function (_super) {
         if (!this.isEligible(player, data))
             (0, commands_1.fail)("You are not eligible for this vote.");
         this.session = {
-            timer: Timer.schedule(function () { return _this._checkVote(false); }, this.voteTime / 1000),
+            timer: Timer.schedule(function () { return _this._checkVote(true); }, this.voteTime / 1000),
             votes: new Map(),
             data: data,
         };

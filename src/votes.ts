@@ -56,7 +56,7 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 		if(data === null) crash(`Cannot start vote: data not provided`);
 		if(!this.isEligible(player, data)) fail(`You are not eligible for this vote.`);
 		this.session = {
-			timer: Timer.schedule(() => this._checkVote(false), this.voteTime / 1000),
+			timer: Timer.schedule(() => this._checkVote(true), this.voteTime / 1000),
 			votes: new Map(),
 			data,
 		};
