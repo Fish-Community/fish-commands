@@ -5,6 +5,7 @@ This file contains most in-game chat commands that can be run by untrusted playe
 
 import { Achievement, Achievements } from "/achievements";
 import * as api from "/api";
+import { checkVotekickAction } from "/automod";
 import { FColor, FishServer, Gamemode, text } from "/config";
 import { command, commandList, fail, formatArg, Perm, PermCategory, Req } from "/frameworks/commands";
 import type { FishCommandData } from "/frameworks/commands/types";
@@ -1000,6 +1001,10 @@ Please stop attacking and [lime]build defenses[] first!`
 			const canCancelBecauseInitiator = sender == votekickmanager.session.data[1] && sender.suspicionLevel() == 0;
 			const boolVote = getBool(vote);
 			if(boolVote != null){
+				const result = checkVotekickAction(sender, votekickmanager.session.data, false);
+				if(result == "block") return;
+				else if(result == "cancel") votekickmanager.forceVote(false);
+
 				votekickmanager.vote(sender, boolVote ? 1 : -1, null);
 				if((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false){
 					output(`Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.`);

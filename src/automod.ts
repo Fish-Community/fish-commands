@@ -14,20 +14,16 @@ import { Menu } from "/frameworks/menus";
 export const globalSusChat = new Ratekeeper();
 export const votekickActionRate = new Ratekeeper();
 export const lastVKActions = [] as Array<{
-	type: "vote y" | "start";
+	isFirstVote: boolean;
 	player: FishPlayer;
 	playerSusLevel: 0 | 1 | 2 | 3;
 	time: number;
-	target: mindustryPlayer;
+	target: FishPlayer;
 	targetSusLevel: 0 | 1 | 2 | 3;
-	reason?: string;
 }>;
 
 Events.on(EventType.PlayerChatEvent, ({player, message}) => {
 	const fishP = FishPlayer.get(player) as FishPlayer<true>;
-	if(message.trim().toLowerCase().startsWith("/vote y") || message.startsWith("/votekick ")){
-		checkVotekickAction(fishP, message);
-	}
 	if(!message.startsWith("/") || message.startsWith("/t")){
 		checkChatMessage(fishP);
 	}
@@ -86,35 +82,40 @@ Timer.schedule(() => {
 	}
 }, 0, 1);
 
-function checkVotekickAction(fishP:FishPlayer, message:string){
+/** @returns whether the action is allowed. */
+export function checkVotekickAction(fishP:FishPlayer, [target, initiator]:[FishPlayer<boolean>, FishPlayer<boolean>], isFirstVote:boolean):"allow" | "block" | "cancel" {
 	const sus = fishP.suspicionLevel();
 	const timeSinceJoin = Date.now() - fishP.lastJoined;
-	let target: mindustryPlayer;
-	if(message.startsWith("/votekick")){
-		const id = Number(message.split(" ")[1]?.split("#")[1]);
-		if(isNaN(id)) return;
-		target = Groups.player.getByID(id);
-		if(!target) return; //invalid votekick command, harmless
-	} else { //TODO these "harmless" actions could be indications of a malfunctioning vkbot and should be logged if they repeat a lot (eg more than 5 times per minute)
-		if(!Vars.netServer.currentlyKicking) return; //nobody to votekick, harmless
-		target = Reflect.get(Vars.netServer.currentlyKicking, "target");
-	}
-	const targetSusLevel = FishPlayer.get(target).suspicionLevel();
 
 	//Evaluate if this action should be blocked
-	if(sus <= 1) return;
+	if(sus <= 1) return "allow";
 	let reason: string | undefined = undefined;
 	if(!votekickActionRate.allow(108_000, 8))
 		reason = "Exceeded 8 votekick actions in the last 2 minutes";
 	else if(sus == 3 && lastVKActions.find(a => Date.now() - a.time < 10_000 && a.playerSusLevel == 3) && timeSinceJoin < 6_000)
 		reason = "Performed votekick within 6 seconds of joining and there was a recent suspicious vote";
-	else if(sus == 3 && timeSinceJoin < 80000 && lastVKActions.find(a => a.player == fishP) && targetSusLevel <= 1)
+	else if(sus == 3 && timeSinceJoin < 80000 && lastVKActions.find(a => a.player == fishP) && !target.isSuspicious("medium"))
 		reason = "Two votekick actions within 80 seconds of joining and the target is not suspicious";
 	else if(sus >= 2 && lastVKActions.filter(a => a.playerSusLevel == 3 && Date.now() - a.time < 33_000).length >= 3)
 		reason = "More than 3 recent votekick actions by suspicious players";
 	else if(sus >= 2 && lastVKActions.filter(a => a.playerSusLevel >= 2).length >= 6 && lastVKActions.filter(a => a.player == fishP).length >= 3)
 		reason = "More than 6 slightly suspicious votekick actions within the past 20 minutes and this player has already performed 3 of them";
-	if(reason != undefined){
+
+	//Update state to catch future actions
+	lastVKActions.push({
+		player: fishP,
+		playerSusLevel: sus,
+		target,
+		targetSusLevel: target.suspicionLevel(),
+		time: Date.now(),
+		isFirstVote,
+	});
+
+	lastVKActions.splice(0, lastVKActions.length,
+		...lastVKActions.filter(a => Date.now() - a.time < Duration.minutes(10))
+	);
+
+	if(reason == undefined){
 		//Should we ban everyone?
 		const suspiciousActions = lastVKActions.filter(action =>
 			(action.playerSusLevel == 3 || (action.targetSusLevel <= 2 && action.playerSusLevel >= 2) || action.player == fishP) && Date.now() - action.time < 78_000
@@ -144,7 +145,7 @@ function checkVotekickAction(fishP:FishPlayer, message:string){
 			for(const action of lastVKActions){
 				if(action.playerSusLevel <= 1) candidatePardons.delete(action.target);
 			}
-			const playersToPardon = [...candidatePardons].map(FishPlayer.get);
+			const playersToPardon = [...candidatePardons];
 			//Don't pardon players with suslevel 3
 			for(const p of playersToPardon){
 				if(!p.isSuspicious("high")){
@@ -154,57 +155,19 @@ function checkVotekickAction(fishP:FishPlayer, message:string){
 					logAction("pardoned", "automod", p, "kicked by suspected votekick bot");
 				}
 			}
+			return "cancel";
 		} else {
 			//Just kick the player
 			logHTrip(fishP, "votekick abuse", `sus=${sus}`);
 			fishP.kick(`You have been kicked [accent]automatically[] due to suspicious behavior. Please wait [accent]35[] seconds before rejoining.`, 30_000);
 			Call.sendMessage(`[scarlet]Player [yellow]${fishP.prefixedName}[scarlet] was kicked due to suspected votekick abuse.`);
-			//If this message is going to start a votekick, cancel it
-			if(message.startsWith("/votekick") && Vars.netServer.currentlyKicking == null) Core.app.post(() => {
-				Call.sendMessage(
-	`[scarlet]Server[lightgray] has voted on kicking[orange] ${target.name}[lightgray].[accent] (-\u221E/${Vars.netServer.votesRequired()})
-	[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff.`
-				);
-				if(Vars.netServer.currentlyKicking) Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-				Vars.netServer.currentlyKicking = null;
-			});
+
 			//If there is an ongoing votekick and the initiator is suspicious, cancel that
-			else if(lastVKActions.slice().reverse().find(a => a.type == "start")?.playerSusLevel == 3){
-				Call.sendMessage(
-	`[scarlet]Server[lightgray] has voted on kicking[orange] ${target.name}[lightgray].[accent] (-\u221E/${Vars.netServer.votesRequired()})
-	[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff.`
-				);
-				if(Vars.netServer.currentlyKicking) Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-				Vars.netServer.currentlyKicking = null;
-			}
-			//Otherwise, revoke the vote
-			else Core.app.post(() => {
-				if(Vars.netServer.currentlyKicking){
-					const votes = Reflect.get(Vars.netServer.currentlyKicking, "votes") - 1;
-					Reflect.set(Vars.netServer.currentlyKicking, "votes", votes);
-					const voted = Reflect.get(Vars.netServer.currentlyKicking, "voted");
-					voted.put(fishP.uuid, 0);
-					voted.put(fishP.ip(), 0);
-					Call.sendMessage(`[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff.`);
-				}
-			});
+			if(!isFirstVote && initiator.isSuspicious("high")) return "cancel";
+			//Otherwise, block the action
+			return "block";
 		}
-	}
-
-	//Update state to catch future actions
-	lastVKActions.push({
-		player: fishP,
-		playerSusLevel: sus,
-		target,
-		targetSusLevel,
-		time: Date.now(),
-		type: message.startsWith("/votekick") ? "start" : "vote y",
-		reason: message.startsWith("/votekick") ? message.split(" ").slice(2).join(" ") : undefined
-	});
-
-	lastVKActions.splice(0, lastVKActions.length,
-		...lastVKActions.filter(a => Date.now() - a.time < Duration.minutes(10))
-	);
+	} else return "allow";
 }
 
 function checkChatMessage(fishP:FishPlayer<true>){

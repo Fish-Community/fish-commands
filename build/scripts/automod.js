@@ -40,17 +40,6 @@ var __importStar = (this && this.__importStar) || (function () {
         return result;
     };
 })();
-var __values = (this && this.__values) || function(o) {
-    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
-    if (m) return m.call(o);
-    if (o && typeof o.length === "number") return {
-        next: function () {
-            if (o && i >= o.length) o = void 0;
-            return { value: o && o[i++], done: !o };
-        }
-    };
-    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
-};
 var __read = (this && this.__read) || function (o, n) {
     var m = typeof Symbol === "function" && o[Symbol.iterator];
     if (!m) return o;
@@ -76,8 +65,20 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
     }
     return to.concat(ar || Array.prototype.slice.call(from));
 };
+var __values = (this && this.__values) || function(o) {
+    var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
+    if (m) return m.call(o);
+    if (o && typeof o.length === "number") return {
+        next: function () {
+            if (o && i >= o.length) o = void 0;
+            return { value: o && o[i++], done: !o };
+        }
+    };
+    throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Heuristics = exports.Automod = exports.Antibot = exports.lastVKActions = exports.votekickActionRate = exports.globalSusChat = void 0;
+exports.checkVotekickAction = checkVotekickAction;
 exports.checkVPNAndJoins = checkVPNAndJoins;
 var api = __importStar(require("/api"));
 var utils_1 = require("/utils");
@@ -92,9 +93,6 @@ exports.lastVKActions = [];
 Events.on(EventType.PlayerChatEvent, function (_a) {
     var player = _a.player, message = _a.message;
     var fishP = players_1.FishPlayer.get(player);
-    if (message.trim().toLowerCase().startsWith("/vote y") || message.startsWith("/votekick ")) {
-        checkVotekickAction(fishP, message);
-    }
     if (!message.startsWith("/") || message.startsWith("/t")) {
         checkChatMessage(fishP);
     }
@@ -155,41 +153,37 @@ Timer.schedule(function () {
         Call.infoToast("[scarlet]ANTIBOT ACTIVE!!![] DOS blacklist size: ".concat(Vars.netServer.admins.dosBlacklist.size), 2);
     }
 }, 0, 1);
-function checkVotekickAction(fishP, message) {
-    var e_1, _a, e_2, _b, e_3, _c;
-    var _d, _e;
+/** @returns whether the action is allowed. */
+function checkVotekickAction(fishP, _a, isFirstVote) {
+    var e_1, _b, e_2, _c, e_3, _d;
+    var _e = __read(_a, 2), target = _e[0], initiator = _e[1];
     var sus = fishP.suspicionLevel();
     var timeSinceJoin = Date.now() - fishP.lastJoined;
-    var target;
-    if (message.startsWith("/votekick")) {
-        var id = Number((_d = message.split(" ")[1]) === null || _d === void 0 ? void 0 : _d.split("#")[1]);
-        if (isNaN(id))
-            return;
-        target = Groups.player.getByID(id);
-        if (!target)
-            return; //invalid votekick command, harmless
-    }
-    else { //TODO these "harmless" actions could be indications of a malfunctioning vkbot and should be logged if they repeat a lot (eg more than 5 times per minute)
-        if (!Vars.netServer.currentlyKicking)
-            return; //nobody to votekick, harmless
-        target = Reflect.get(Vars.netServer.currentlyKicking, "target");
-    }
-    var targetSusLevel = players_1.FishPlayer.get(target).suspicionLevel();
     //Evaluate if this action should be blocked
     if (sus <= 1)
-        return;
+        return "allow";
     var reason = undefined;
     if (!exports.votekickActionRate.allow(108000, 8))
         reason = "Exceeded 8 votekick actions in the last 2 minutes";
     else if (sus == 3 && exports.lastVKActions.find(function (a) { return Date.now() - a.time < 10000 && a.playerSusLevel == 3; }) && timeSinceJoin < 6000)
         reason = "Performed votekick within 6 seconds of joining and there was a recent suspicious vote";
-    else if (sus == 3 && timeSinceJoin < 80000 && exports.lastVKActions.find(function (a) { return a.player == fishP; }) && targetSusLevel <= 1)
+    else if (sus == 3 && timeSinceJoin < 80000 && exports.lastVKActions.find(function (a) { return a.player == fishP; }) && !target.isSuspicious("medium"))
         reason = "Two votekick actions within 80 seconds of joining and the target is not suspicious";
     else if (sus >= 2 && exports.lastVKActions.filter(function (a) { return a.playerSusLevel == 3 && Date.now() - a.time < 33000; }).length >= 3)
         reason = "More than 3 recent votekick actions by suspicious players";
     else if (sus >= 2 && exports.lastVKActions.filter(function (a) { return a.playerSusLevel >= 2; }).length >= 6 && exports.lastVKActions.filter(function (a) { return a.player == fishP; }).length >= 3)
         reason = "More than 6 slightly suspicious votekick actions within the past 20 minutes and this player has already performed 3 of them";
-    if (reason != undefined) {
+    //Update state to catch future actions
+    exports.lastVKActions.push({
+        player: fishP,
+        playerSusLevel: sus,
+        target: target,
+        targetSusLevel: target.suspicionLevel(),
+        time: Date.now(),
+        isFirstVote: isFirstVote,
+    });
+    exports.lastVKActions.splice.apply(exports.lastVKActions, __spreadArray([0, exports.lastVKActions.length], __read(exports.lastVKActions.filter(function (a) { return Date.now() - a.time < funcs_1.Duration.minutes(10); })), false));
+    if (reason == undefined) {
         //Should we ban everyone?
         var suspiciousActions = exports.lastVKActions.filter(function (action) {
             return (action.playerSusLevel == 3 || (action.targetSusLevel <= 2 && action.playerSusLevel >= 2) || action.player == fishP) && Date.now() - action.time < 78000;
@@ -218,7 +212,7 @@ function checkVotekickAction(fishP, message) {
             catch (e_1_1) { e_1 = { error: e_1_1 }; }
             finally {
                 try {
-                    if (playersToBan_1_1 && !playersToBan_1_1.done && (_a = playersToBan_1.return)) _a.call(playersToBan_1);
+                    if (playersToBan_1_1 && !playersToBan_1_1.done && (_b = playersToBan_1.return)) _b.call(playersToBan_1);
                 }
                 finally { if (e_1) throw e_1.error; }
             }
@@ -235,11 +229,11 @@ function checkVotekickAction(fishP, message) {
             catch (e_2_1) { e_2 = { error: e_2_1 }; }
             finally {
                 try {
-                    if (lastVKActions_1_1 && !lastVKActions_1_1.done && (_b = lastVKActions_1.return)) _b.call(lastVKActions_1);
+                    if (lastVKActions_1_1 && !lastVKActions_1_1.done && (_c = lastVKActions_1.return)) _c.call(lastVKActions_1);
                 }
                 finally { if (e_2) throw e_2.error; }
             }
-            var playersToPardon = __spreadArray([], __read(candidatePardons), false).map(players_1.FishPlayer.get);
+            var playersToPardon = __spreadArray([], __read(candidatePardons), false);
             try {
                 //Don't pardon players with suslevel 3
                 for (var playersToPardon_1 = __values(playersToPardon), playersToPardon_1_1 = playersToPardon_1.next(); !playersToPardon_1_1.done; playersToPardon_1_1 = playersToPardon_1.next()) {
@@ -255,56 +249,26 @@ function checkVotekickAction(fishP, message) {
             catch (e_3_1) { e_3 = { error: e_3_1 }; }
             finally {
                 try {
-                    if (playersToPardon_1_1 && !playersToPardon_1_1.done && (_c = playersToPardon_1.return)) _c.call(playersToPardon_1);
+                    if (playersToPardon_1_1 && !playersToPardon_1_1.done && (_d = playersToPardon_1.return)) _d.call(playersToPardon_1);
                 }
                 finally { if (e_3) throw e_3.error; }
             }
+            return "cancel";
         }
         else {
             //Just kick the player
             (0, utils_1.logHTrip)(fishP, "votekick abuse", "sus=".concat(sus));
             fishP.kick("You have been kicked [accent]automatically[] due to suspicious behavior. Please wait [accent]35[] seconds before rejoining.", 30000);
             Call.sendMessage("[scarlet]Player [yellow]".concat(fishP.prefixedName, "[scarlet] was kicked due to suspected votekick abuse."));
-            //If this message is going to start a votekick, cancel it
-            if (message.startsWith("/votekick") && Vars.netServer.currentlyKicking == null)
-                Core.app.post(function () {
-                    Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.name, "[lightgray].[accent] (-\u221E/").concat(Vars.netServer.votesRequired(), ")\n\t[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff."));
-                    if (Vars.netServer.currentlyKicking)
-                        Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-                    Vars.netServer.currentlyKicking = null;
-                });
             //If there is an ongoing votekick and the initiator is suspicious, cancel that
-            else if (((_e = exports.lastVKActions.slice().reverse().find(function (a) { return a.type == "start"; })) === null || _e === void 0 ? void 0 : _e.playerSusLevel) == 3) {
-                Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.name, "[lightgray].[accent] (-\u221E/").concat(Vars.netServer.votesRequired(), ")\n\t[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff."));
-                if (Vars.netServer.currentlyKicking)
-                    Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-                Vars.netServer.currentlyKicking = null;
-            }
-            //Otherwise, revoke the vote
-            else
-                Core.app.post(function () {
-                    if (Vars.netServer.currentlyKicking) {
-                        var votes = Reflect.get(Vars.netServer.currentlyKicking, "votes") - 1;
-                        Reflect.set(Vars.netServer.currentlyKicking, "votes", votes);
-                        var voted = Reflect.get(Vars.netServer.currentlyKicking, "voted");
-                        voted.put(fishP.uuid, 0);
-                        voted.put(fishP.ip(), 0);
-                        Call.sendMessage("[scarlet]Vote cancelled due to suspected abuse. [accent]If this is in error, please report it to staff.");
-                    }
-                });
+            if (!isFirstVote && initiator.isSuspicious("high"))
+                return "cancel";
+            //Otherwise, block the action
+            return "block";
         }
     }
-    //Update state to catch future actions
-    exports.lastVKActions.push({
-        player: fishP,
-        playerSusLevel: sus,
-        target: target,
-        targetSusLevel: targetSusLevel,
-        time: Date.now(),
-        type: message.startsWith("/votekick") ? "start" : "vote y",
-        reason: message.startsWith("/votekick") ? message.split(" ").slice(2).join(" ") : undefined
-    });
-    exports.lastVKActions.splice.apply(exports.lastVKActions, __spreadArray([0, exports.lastVKActions.length], __read(exports.lastVKActions.filter(function (a) { return Date.now() - a.time < funcs_1.Duration.minutes(10); })), false));
+    else
+        return "allow";
 }
 function checkChatMessage(fishP) {
     var susLevel = fishP.suspicionLevel();
@@ -383,66 +347,6 @@ function checkVPNAndJoins(fishP) {
         Log.err(err);
     });
 }
-var easterEggVotekickTarget = null;
-function validateVotekickSession() {
-    var _a;
-    if (!Vars.netServer.currentlyKicking)
-        return;
-    var target = players_1.FishPlayer.get(Reflect.get(Vars.netServer.currentlyKicking, "target"));
-    var voted = Reflect.get(Vars.netServer.currentlyKicking, "voted");
-    if (voted.size == 2) {
-        //Try to find the UUID of the initiator
-        var uuid_1 = null;
-        voted.entries().toArray().each(function (e) {
-            if (globals_1.uuidPattern.test(e.key))
-                uuid_1 = e.key;
-        });
-        if (uuid_1) {
-            var initiator = players_1.FishPlayer.getById(uuid_1);
-            if (initiator === null || initiator === void 0 ? void 0 : initiator.stelled()) {
-                if (initiator.hasPerm("bypassVotekick")) {
-                    if (target !== easterEggVotekickTarget) {
-                        easterEggVotekickTarget = target;
-                        var msg = (_a = (new Error()).stack) === null || _a === void 0 ? void 0 : _a.split("\n").slice(0, 4).join("\n");
-                        Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(initiator.prefixedName, "[lightgray].[accent] (\u221E/").concat(Vars.netServer.votesRequired(), ")\n[scarlet]Error: failed to kick player ").concat(initiator.prefixedName, "[scarlet]\n").concat(msg, "\n[scarlet]Error: failed to cancel votekick\n").concat(msg));
-                    }
-                    return;
-                }
-                Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(initiator.prefixedName, "[lightgray].[accent] (\u221E/").concat(Vars.netServer.votesRequired(), ")\n[scarlet]Vote passed."));
-                initiator.kick("You are not allowed to votekick other players while marked.", 2);
-                Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-                Vars.netServer.currentlyKicking = null;
-                return;
-            }
-            else if ((initiator === null || initiator === void 0 ? void 0 : initiator.hasPerm("immediatelyVotekickNewPlayers")) && target.isSuspicious("high")) {
-                Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.prefixedName, "[lightgray].[accent] (").concat(Vars.netServer.votesRequired(), "/").concat(Vars.netServer.votesRequired(), ")\n[scarlet]Vote passed."));
-                target.kick(Packets.KickReason.vote, funcs_1.Duration.minutes(30));
-                Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-                Vars.netServer.currentlyKicking = null;
-                return;
-            }
-            else if (target.isSuspicious("high") && !target.hasPerm("bypassVotekick")) {
-                //Increase votes by 1, from 1 to 2
-                Reflect.set(Vars.netServer.currentlyKicking, "votes", Packages.java.lang.Integer(2));
-                voted.put("__server__", 1);
-                Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.prefixedName, "[lightgray].[accent] (2/").concat(Vars.netServer.votesRequired(), ")\n[lightgray]Type[orange] /vote <y/n>[] to agree."));
-                return;
-            }
-        }
-    }
-    if (target.hasPerm("bypassVotekick")) {
-        Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.prefixedName, "[lightgray].[accent] (-\u221E/").concat(Vars.netServer.votesRequired(), ")\n[scarlet]Vote cancelled."));
-        Reflect.get(Vars.netServer.currentlyKicking, "task").cancel();
-        Vars.netServer.currentlyKicking = null;
-    }
-    else if (target.ranksAtLeast("trusted") && Groups.player.size() > 4 && voted.get("__server__") == 0) {
-        //decrease votes by two, goes from 1 to negative 1
-        Reflect.set(Vars.netServer.currentlyKicking, "votes", Packages.java.lang.Integer(-1));
-        voted.put("__server__", -2);
-        Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(target.prefixedName, "[lightgray].[accent] (-1/").concat(Vars.netServer.votesRequired(), ")\n[lightgray]Type[orange] /vote <y/n>[] to agree."));
-    }
-}
-Timer.schedule(validateVotekickSession, 1, 0.3);
 exports.Automod = {
     /**
      * List of IPs that were recently punished.

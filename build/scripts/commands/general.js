@@ -128,6 +128,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.commands = void 0;
 var achievements_1 = require("/achievements");
 var api = __importStar(require("/api"));
+var automod_1 = require("/automod");
 var config_1 = require("/config");
 var commands_1 = require("/frameworks/commands");
 var menus_1 = require("/frameworks/menus");
@@ -1130,87 +1131,117 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var sender = _a.sender, manager = _a.data.manager;
             manager.vote(sender, 1, 0); //No weighting for RTV except for removing AFK players
         }
-    }), votekick: (0, commands_1.command)({
-        args: ["target:playerOn", "reason:string"],
-        description: "Starts a vote to kick a player.",
-        perm: commands_1.Perm.votekick,
-        init: function () {
-            var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["absolute", 3], 
-            //this line is still necessary to count votes correctly if a player changes team
-            function (fishP, _a) {
-                var _b = __read(_a, 1), target = _b[0];
-                return (fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")) && fishP != target;
-            })
-                //these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
-                .on("success", function (t, _a) {
-                var _b = __read(_a, 1), target = _b[0];
-                return target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000);
-            })
-                .on("vote failed", function (t) { return Call.sendMessage("[lightgray]Vote failed. Not enough votes to kick[orange] ".concat(t.session.data[0].name, "[lightgray].")); })
-                //use "success" to print the message so that it also fires on forced votes
-                .on("success", function (t, _a) {
-                var _b = __read(_a, 1), target = _b[0];
-                return Call.sendMessage("[orange]Vote passed.[scarlet] ".concat(target.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
-            })
-                .on("player vote change", function (t, _a, player, votes) {
-                var _b = __read(_a, 1), target = _b[0];
-                return Call.sendMessage("[lightgray]".concat(player.name, "[lightgray] has voted on kicking[orange] ").concat(target.name, "[lightgray].[accent] (").concat(votes, "/").concat(t.requiredVotes(), ")\n[lightgray]Type[orange] /vote <y/n>[] to agree."));
-            });
-            Events.on(EventType.PlayerLeave, function (e) {
-                var _a;
-                var player = e.player;
-                var fishP = players_1.FishPlayer.get(player);
-                if (((_a = votekickmanager.session) === null || _a === void 0 ? void 0 : _a.data[0]) == fishP) {
-                    //Anti votekick evasion
-                    var votes_2 = votekickmanager.currentVotes();
-                    var shouldPass = function () {
-                        if (fishP.hasPerm("bypassVotekick"))
-                            return false;
-                        if (fishP.hasPerm("bypassVoteFreeze"))
-                            return votes_2 >= votekickmanager.requiredVotes();
-                        if (fishP.suspicionLevel() < 2)
-                            return votes_2 >= 2;
-                        return votes_2 >= 1;
-                    };
-                    if (shouldPass()) {
-                        //Pass the votekick
-                        Call.sendMessage("[orange]Vote passed because the target left.[scarlet] ".concat(player.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
+    }), votekick: (0, commands_1.command)(function () {
+        function voteChangeMessage(player, target, votes, requiredVotes) {
+            return "[lightgray]".concat(player, "[lightgray] has voted on kicking[orange] ").concat(target.prefixedName, "[lightgray].[accent] (").concat(votes, "/").concat(requiredVotes, ")\n[lightgray]Type[orange] /vote <y/n>[] to agree.");
+        }
+        var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["absolute", 3], 
+        //this line is still necessary to count votes correctly if a player changes team
+        function (fishP, _a) {
+            var _b = __read(_a, 1), target = _b[0];
+            return (fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")) && fishP != target;
+        })
+            //these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
+            .on("success", function (t, _a) {
+            var _b = __read(_a, 1), target = _b[0];
+            return target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000);
+        })
+            .on("vote failed", function (t) { return Call.sendMessage("[lightgray]Vote failed. Not enough votes to kick[orange] ".concat(t.session.data[0].name, "[lightgray].")); })
+            //use "success" to print the message so that it also fires on forced votes
+            .on("success", function (t, _a) {
+            var _b = __read(_a, 1), target = _b[0];
+            return Call.sendMessage("[orange]Vote passed.[scarlet] ".concat(target.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
+        })
+            .on("player vote change", function (t, _a, player, votes) {
+            var _b = __read(_a, 1), target = _b[0];
+            return Call.sendMessage(voteChangeMessage(player.prefixedName, target, votes, t.requiredVotes()));
+        });
+        Events.on(EventType.PlayerLeave, function (e) {
+            var _a;
+            var player = e.player;
+            var fishP = players_1.FishPlayer.get(player);
+            if (((_a = votekickmanager.session) === null || _a === void 0 ? void 0 : _a.data[0]) == fishP) {
+                //Anti votekick evasion
+                var votes_2 = votekickmanager.currentVotes();
+                var shouldPass = function () {
+                    if (fishP.hasPerm("bypassVotekick"))
+                        return false;
+                    if (fishP.hasPerm("bypassVoteFreeze"))
+                        return votes_2 >= votekickmanager.requiredVotes();
+                    if (fishP.suspicionLevel() < 2)
+                        return votes_2 >= 2;
+                    return votes_2 >= 1;
+                };
+                if (shouldPass()) {
+                    votekickmanager.forceVote(true);
+                }
+                //otherwise, wait till the timer ends
+            }
+        });
+        return {
+            args: ["target:playerOn", "reason:string"],
+            description: "Starts a vote to kick a player.",
+            perm: commands_1.Perm.play,
+            handler: function (_a) {
+                var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, f = _a.f;
+                if (sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
+                    (0, commands_1.fail)("You do not have permission to votekick players on other teams.");
+                if (sender == target)
+                    (0, commands_1.fail)("You can't vote to kick yourself.");
+                if (Groups.player.size() < 3)
+                    (0, commands_1.fail)("At least 3 players are needed to start a votekick.");
+                if (target.hasPerm("bypassVotekick"))
+                    (0, commands_1.fail)(f(templateObject_18 || (templateObject_18 = __makeTemplateObject(["Player ", " cannot be votekicked."], ["Player ", " cannot be votekicked."])), target));
+                if (votekickmanager.session) {
+                    if (target != votekickmanager.session.data[0])
+                        (0, commands_1.fail)("A vote is already in progress.");
+                    else
+                        votekickmanager.vote(sender, 1, null);
+                }
+                else {
+                    //Start a new votekick
+                    if ((0, utils_1.filterMessage)(sender, reason, true, "strict")) {
+                        reason = config_1.text.chatFilterReplacement.highlight() + config_1.text.chatFilterReplacement.message();
+                    }
+                    if (!sender.hasPerm("votekick"))
+                        return; //the filterMessage() call may cause automod to stop the player, if this happens abort
+                    if ((0, automod_1.checkVotekickAction)(sender, [target, sender], true) != "allow")
+                        return;
+                    votekickmanager.start(sender, 1, [target, sender]);
+                    var message = "[lightgray]Reason:[orange] ".concat(reason, "[lightgray].");
+                    if (sender.hasPerm("chat"))
+                        Call.sendMessage(message);
+                    else
+                        players_1.FishPlayer.messageMuted(message);
+                    //These conditions could be implemented in a simpler way
+                    //but I want to keep the funny "server has voted on" messages
+                    if (sender.stelled()) {
+                        if (sender.hasPerm("bypassVotekick")) {
+                            //Easter egg
+                            Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
+                            Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(sender.prefixedName, "[lightgray].[accent] (\u221E/").concat(Vars.netServer.votesRequired(), ")\n\t[scarlet]Error: failed to kick player ").concat(sender.prefixedName, "[scarlet]\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)\n\t[scarlet]Error: failed to cancel votekick\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)"));
+                        }
+                        else {
+                            Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
+                            sender.kick("You are not allowed to votekick other players while marked.", 2);
+                            votekickmanager.forceVote(false);
+                        }
+                    }
+                    else if (sender.hasPerm("immediatelyVotekickNewPlayers") && target.isSuspicious("high")) {
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.requiredVotes(), votekickmanager.requiredVotes()));
                         votekickmanager.forceVote(true);
                     }
+                    else if (target.isSuspicious("high")) {
+                        votekickmanager.voteCustom(1);
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
+                    }
+                    else if (target.hasPerm("trusted")) {
+                        votekickmanager.voteCustom(-2);
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
+                    }
                 }
-            });
-            return votekickmanager;
-        },
-        handler: function (_a) {
-            var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, votekickmanager = _a.data, f = _a.f;
-            if (sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
-                (0, commands_1.fail)("You do not have permission to votekick players on other teams.");
-            if (sender == target)
-                (0, commands_1.fail)("You can't vote to kick yourself.");
-            if (Groups.player.size() < 3)
-                (0, commands_1.fail)("At least 3 players are needed to start a votekick.");
-            if (target.hasPerm("bypassVotekick"))
-                (0, commands_1.fail)(f(templateObject_18 || (templateObject_18 = __makeTemplateObject(["Player ", " cannot be votekicked."], ["Player ", " cannot be votekicked."])), target));
-            if (votekickmanager.session) {
-                if (target != votekickmanager.session.data[0])
-                    (0, commands_1.fail)("A vote is already in progress.");
-                else
-                    votekickmanager.vote(sender, 1, null);
             }
-            else {
-                if ((0, utils_1.filterMessage)(sender, reason, true, "strict")) {
-                    reason = config_1.text.chatFilterReplacement.highlight() + config_1.text.chatFilterReplacement.message();
-                }
-                if (!sender.hasPerm("votekick"))
-                    return; //the filterMessage() call may cause automod to stop the player, if this happens abort
-                votekickmanager.start(sender, 1, [target, sender]);
-                var message = "[lightgray]Reason:[orange] ".concat(reason, "[lightgray].");
-                if (sender.hasPerm("chat"))
-                    Call.sendMessage(message);
-                else
-                    players_1.FishPlayer.messageMuted(message);
-            }
-        }
+        };
     }), vote: {
         args: ["vote:string"],
         description: "Vote on an active votekick.",
@@ -1223,6 +1254,11 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var canCancelBecauseInitiator = sender == votekickmanager.session.data[1] && sender.suspicionLevel() == 0;
             var boolVote = (0, utils_1.getBool)(vote);
             if (boolVote != null) {
+                var result = (0, automod_1.checkVotekickAction)(sender, votekickmanager.session.data, false);
+                if (result == "block")
+                    return;
+                else if (result == "cancel")
+                    votekickmanager.forceVote(false);
                 votekickmanager.vote(sender, boolVote ? 1 : -1, null);
                 if ((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false) {
                     output("Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.");

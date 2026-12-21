@@ -75,6 +75,17 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 		else this._checkVote(false);
 	}
 
+	/**
+	 * Adds the specified vote, but isn't tied to a player. Requires an ongoing vote session.
+	 * @argument key can be anything that isn't a UUID
+	 */
+	voteCustom(newVote:number, key = "__custom"){
+		if(!this.session) return;
+		this.session.votes.set(key, newVote);
+		if(Date.now() - fishState.startTime < 3000) Timer.schedule(() => this._checkVote(false), 3);
+		else this._checkVote(false);
+	}
+
 	unvote(fishP:FishPlayer<boolean>){
 		if(!this.session) return;
 		const vote = this.session.votes.get(fishP.uuid);
@@ -117,8 +128,8 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 	currentVotes():number {
 		if(this.session){
 			for(const key of this.session.votes.keys()){
-				const fishP = FishPlayer.getById(key)!;
-				if(!fishP.connected() || !this.isEligible(fishP, this.session.data)) this.session.votes.delete(key);
+				const fishP = FishPlayer.getById(key);
+				if(fishP && (!fishP.connected() || !this.isEligible(fishP, this.session.data))) this.session.votes.delete(key);
 			}
 			return [...this.session.votes].reduce((acc, [k, v]) => acc + v, 0);
 		} else return 0;

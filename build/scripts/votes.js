@@ -123,6 +123,21 @@ var VoteManager = /** @class */ (function (_super) {
         else
             this._checkVote(false);
     };
+    /**
+     * Adds the specified vote, but isn't tied to a player. Requires an ongoing vote session.
+     * @argument key can be anything that isn't a UUID
+     */
+    VoteManager.prototype.voteCustom = function (newVote, key) {
+        var _this = this;
+        if (key === void 0) { key = "__custom"; }
+        if (!this.session)
+            return;
+        this.session.votes.set(key, newVote);
+        if (Date.now() - globals_1.fishState.startTime < 3000)
+            Timer.schedule(function () { return _this._checkVote(false); }, 3);
+        else
+            this._checkVote(false);
+    };
     VoteManager.prototype.unvote = function (fishP) {
         if (!this.session)
             return;
@@ -172,7 +187,7 @@ var VoteManager = /** @class */ (function (_super) {
                 for (var _b = __values(this.session.votes.keys()), _c = _b.next(); !_c.done; _c = _b.next()) {
                     var key = _c.value;
                     var fishP = players_1.FishPlayer.getById(key);
-                    if (!fishP.connected() || !this.isEligible(fishP, this.session.data))
+                    if (fishP && (!fishP.connected() || !this.isEligible(fishP, this.session.data)))
                         this.session.votes.delete(key);
                 }
             }
