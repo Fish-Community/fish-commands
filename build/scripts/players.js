@@ -1600,10 +1600,10 @@ var FishPlayer = /** @class */ (function () {
         }, duration / 1000);
     };
     FishPlayer.prototype.kick = function (reason, duration) {
-        var _a;
+        var _this = this;
         if (reason === void 0) { reason = Packets.KickReason.kick; }
         if (duration === void 0) { duration = 30000; }
-        (_a = this.player) === null || _a === void 0 ? void 0 : _a.kick(reason, duration);
+        Groups.player.each(function (p) { return p.uuid() == _this.uuid; }, function (p) { return p.kick(reason, duration); });
     };
     FishPlayer.prototype.setPunishedIP = function (duration) {
         automod_1.Automod.punishedIPs.push([this.ip(), this.uuid, Date.now() + duration]);

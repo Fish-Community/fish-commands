@@ -1358,7 +1358,7 @@ We apologize for the inconvenience.`
 		}, duration / 1000);
 	}
 	kick(reason:string | KickReason = Packets.KickReason.kick, duration:number = 30_000){
-		this.player?.kick(reason, duration);
+		Groups.player.each(p => p.uuid() == this.uuid, p => p.kick(reason, duration));
 	}
 	setPunishedIP(duration:number){
 		Automod.punishedIPs.push([this.ip(), this.uuid, Date.now() + duration]);
