@@ -881,7 +881,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		description: 'Rock the vote to change map.',
 		perm: Perm.play,
 		init: () => ({
-			manager: new VoteManager(Duration.minutes(1.5), Gamemode.hexed() ? ["fractionOfVoters", 1] : undefined) //Require unanimity in Hexed, as it is often 1 v everyone
+			manager: new VoteManager(Duration.minutes(5), Gamemode.hexed() ? ["fractionOfVoters", 1] : undefined) //Require unanimity in Hexed, as it is often 1 v everyone
 				.on("success", () => neutralGameover())
 				.on("vote passed", () => Call.sendMessage(`RTV: [green]Vote has passed, changing map.`))
 				.on("vote failed", () => Call.sendMessage(`RTV: [red]Vote failed.`))
@@ -909,7 +909,7 @@ Please stop attacking and [lime]build defenses[] first!`
 			.on("vote failed", (t) => Call.sendMessage(`[lightgray]Vote failed. Not enough votes to kick[orange] ${t.session!.data[0].name}[lightgray].`))
 			//use "success" to print the message so that it also fires on forced votes
 			.on("success", (t, [target]) => Call.sendMessage(`[orange]Vote passed.[scarlet] ${target.name}[orange] will be banned from the server for ${NetServer.kickDuration / 60} minutes.`))
-			.on("player vote change", (t, [target], player, votes) => Call.sendMessage(voteChangeMessage(player.prefixedName, target, votes, t.requiredVotes())));
+			.on("player vote change", (t, [target], player) => Call.sendMessage(voteChangeMessage(player.prefixedName, target, t.currentVotes(), t.requiredVotes())));
 		Events.on(EventType.PlayerLeave, e => {
 			const player = e.player;
 			const fishP = FishPlayer.get(player);
@@ -931,7 +931,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		return {
 			args: ["target:playerOn", "reason:string"],
 			description: "Starts a vote to kick a player.",
-			perm: Perm.play,
+			perm: Perm.none,
 			data: votekickmanager,
 			handler({args: { target, reason }, sender, f}){
 				if(sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
@@ -947,8 +947,8 @@ Please stop attacking and [lime]build defenses[] first!`
 					//Start a new votekick
 					if(filterMessage(sender, reason, true, "strict")){
 						reason = text.chatFilterReplacement.highlight() + text.chatFilterReplacement.message();
+						if(!sender.hasPerm("votekick")) return; //the filterMessage() call may cause automod to stop the player, if this happens abort
 					}
-					if(!sender.hasPerm("votekick")) return; //the filterMessage() call may cause automod to stop the player, if this happens abort
 					
 					if(checkVotekickAction(sender, [target, sender], true) != "allow") return;
 
@@ -965,8 +965,7 @@ Please stop attacking and [lime]build defenses[] first!`
 							//Easter egg
 							Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
 							Call.sendMessage(
-	`[scarlet]Server[lightgray] has voted on kicking[orange] ${sender.prefixedName}[lightgray].[accent] (\u221E/${Vars.netServer.votesRequired()})
-	[scarlet]Error: failed to kick player ${sender.prefixedName}[scarlet]
+	`[scarlet]Error: failed to kick player ${sender.prefixedName}[scarlet]
 		at rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)
 	[scarlet]Error: failed to cancel votekick
 		at rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)`
@@ -1017,16 +1016,16 @@ Please stop attacking and [lime]build defenses[] first!`
 				switch(vote.toLowerCase()){
 					case "cancel": case "c":
 						if(canCancelBecauseInitiator){
-							Call.sendMessage(`[lightgray]Vote canceled by initiator[orange] ${sender.name}[lightgray].`);
+							Call.sendMessage(`[lightgray]Vote canceled by initiator[orange] ${sender.prefixedName}[lightgray].`);
 						} else {
 							if(!sender.hasPerm("cancelVotekick")) fail(`You do not have permission to cancel votekicks.`);
-							Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.name}[lightgray].`);
+							Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.prefixedName}[lightgray].`);
 						}
 						votekickmanager.forceVote(false);
 						break;
 					case "force": case "f":
 						if(!sender.hasPerm("kick")) fail(`You do not have permission to force votekicks.`);
-						Call.sendMessage(`[lightgray]Vote forced by staff member[orange] ${sender.name}[lightgray].`);
+						Call.sendMessage(`[lightgray]Vote forced by staff member[orange] ${sender.prefixedName}[lightgray].`);
 						votekickmanager.forceVote(true);
 						break;
 				}

@@ -1119,7 +1119,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
         description: 'Rock the vote to change map.',
         perm: commands_1.Perm.play,
         init: function () { return ({
-            manager: new votes_1.VoteManager(funcs_1.Duration.minutes(1.5), config_1.Gamemode.hexed() ? ["fractionOfVoters", 1] : undefined) //Require unanimity in Hexed, as it is often 1 v everyone
+            manager: new votes_1.VoteManager(funcs_1.Duration.minutes(5), config_1.Gamemode.hexed() ? ["fractionOfVoters", 1] : undefined) //Require unanimity in Hexed, as it is often 1 v everyone
                 .on("success", function () { return (0, utils_1.neutralGameover)(); })
                 .on("vote passed", function () { return Call.sendMessage("RTV: [green]Vote has passed, changing map."); })
                 .on("vote failed", function () { return Call.sendMessage("RTV: [red]Vote failed."); })
@@ -1152,9 +1152,9 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var _b = __read(_a, 1), target = _b[0];
             return Call.sendMessage("[orange]Vote passed.[scarlet] ".concat(target.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
         })
-            .on("player vote change", function (t, _a, player, votes) {
+            .on("player vote change", function (t, _a, player) {
             var _b = __read(_a, 1), target = _b[0];
-            return Call.sendMessage(voteChangeMessage(player.prefixedName, target, votes, t.requiredVotes()));
+            return Call.sendMessage(voteChangeMessage(player.prefixedName, target, t.currentVotes(), t.requiredVotes()));
         });
         Events.on(EventType.PlayerLeave, function (e) {
             var _a;
@@ -1181,7 +1181,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
         return {
             args: ["target:playerOn", "reason:string"],
             description: "Starts a vote to kick a player.",
-            perm: commands_1.Perm.play,
+            perm: commands_1.Perm.none,
             data: votekickmanager,
             handler: function (_a) {
                 var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, f = _a.f;
@@ -1203,9 +1203,9 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     //Start a new votekick
                     if ((0, utils_1.filterMessage)(sender, reason, true, "strict")) {
                         reason = config_1.text.chatFilterReplacement.highlight() + config_1.text.chatFilterReplacement.message();
+                        if (!sender.hasPerm("votekick"))
+                            return; //the filterMessage() call may cause automod to stop the player, if this happens abort
                     }
-                    if (!sender.hasPerm("votekick"))
-                        return; //the filterMessage() call may cause automod to stop the player, if this happens abort
                     if ((0, automod_1.checkVotekickAction)(sender, [target, sender], true) != "allow")
                         return;
                     votekickmanager.start(sender, 1, [target, sender]);
@@ -1220,7 +1220,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                         if (sender.hasPerm("bypassVotekick")) {
                             //Easter egg
                             Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
-                            Call.sendMessage("[scarlet]Server[lightgray] has voted on kicking[orange] ".concat(sender.prefixedName, "[lightgray].[accent] (\u221E/").concat(Vars.netServer.votesRequired(), ")\n\t[scarlet]Error: failed to kick player ").concat(sender.prefixedName, "[scarlet]\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)\n\t[scarlet]Error: failed to cancel votekick\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)"));
+                            Call.sendMessage("[scarlet]Error: failed to kick player ".concat(sender.prefixedName, "[scarlet]\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)\n\t[scarlet]Error: failed to cancel votekick\n\t\tat rhino.gen.fish_commands_js_15._c_initialize_106(fish/commands.js:1139)"));
                         }
                         else {
                             Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
@@ -1273,12 +1273,12 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     case "cancel":
                     case "c":
                         if (canCancelBecauseInitiator) {
-                            Call.sendMessage("[lightgray]Vote canceled by initiator[orange] ".concat(sender.name, "[lightgray]."));
+                            Call.sendMessage("[lightgray]Vote canceled by initiator[orange] ".concat(sender.prefixedName, "[lightgray]."));
                         }
                         else {
                             if (!sender.hasPerm("cancelVotekick"))
                                 (0, commands_1.fail)("You do not have permission to cancel votekicks.");
-                            Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                            Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.prefixedName, "[lightgray]."));
                         }
                         votekickmanager.forceVote(false);
                         break;
@@ -1286,7 +1286,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     case "f":
                         if (!sender.hasPerm("kick"))
                             (0, commands_1.fail)("You do not have permission to force votekicks.");
-                        Call.sendMessage("[lightgray]Vote forced by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                        Call.sendMessage("[lightgray]Vote forced by staff member[orange] ".concat(sender.prefixedName, "[lightgray]."));
                         votekickmanager.forceVote(true);
                         break;
                 }
