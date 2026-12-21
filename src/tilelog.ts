@@ -61,7 +61,7 @@ export const addToTileHistory = logErrors("Error while saving a tilelog entry", 
 		}
 		action = "configured";
 		type = tile.blockID();
-		rotation = e.tile instanceof MassDriver.MassDriverBuild ? 0 : e.tile.rotation;
+		rotation = e.tile.rotation;
 	} else if(e instanceof EventType.BuildRotateEvent){
 		tile = e.build.tile;
 		uuid = e.unit?.player?.uuid() ?? e.unit?.type.name ?? "unknown";
@@ -130,6 +130,8 @@ export const addToTileHistory = logErrors("Error while saving a tilelog entry", 
 	} else return;
 	if(tile == null) return;
 	[tile, uuid, action, type, time, rotation, rotationDirection] satisfies [Tile, string, TilelogAction, number, number, number, boolean];
+
+	if(![0, 1, 2, 3].includes(rotation)) rotation = 0; //various buildings shadow rotation to be a float, we don't want that
 
 	tile.getLinkedTiles(t => {
 		const pos = t.pos();

@@ -96,7 +96,7 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
         }
         action = "configured";
         type = tile.blockID();
-        rotation = e.tile instanceof MassDriver.MassDriverBuild ? 0 : e.tile.rotation;
+        rotation = e.tile.rotation;
     }
     else if (e instanceof EventType.BuildRotateEvent) {
         tile = e.build.tile;
@@ -192,6 +192,8 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
     if (tile == null)
         return;
     [tile, uuid, action, type, time, rotation, rotationDirection];
+    if (![0, 1, 2, 3].includes(rotation))
+        rotation = 0; //various buildings shadow rotation to be a float, we don't want that
     tile.getLinkedTiles(function (t) {
         var pos = t.pos();
         var serializedData = exports.tileHistory.get(pos);
