@@ -1198,8 +1198,12 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     votekickmanager.vote(sender, 1, null);
             }
             else {
-                votekickmanager.start(sender, 1, [target, reason]);
-                var filterMessage = (0, utils_1.matchFilter)(reason, "strict", false);
+                if ((0, utils_1.filterMessage)(sender, reason, true, "strict")) {
+                    reason = config_1.text.chatFilterReplacement.highlight() + config_1.text.chatFilterReplacement.message();
+                }
+                if (!sender.hasPerm("votekick"))
+                    return; //the filterMessage() call may cause automod to stop the player, if this happens abort
+                votekickmanager.start(sender, 1, [target, sender]);
                 var message = "[lightgray]Reason:[orange] ".concat(reason, "[lightgray].");
                 if (sender.hasPerm("chat"))
                     Call.sendMessage(message);
@@ -1216,10 +1220,11 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var votekickmanager = allCommands.votekick.data;
             if (!votekickmanager.session)
                 (0, commands_1.fail)("Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]");
+            var canCancelBecauseInitiator = sender == votekickmanager.session.data[1] && sender.suspicionLevel() == 0;
             var boolVote = (0, utils_1.getBool)(vote);
             if (boolVote != null) {
                 votekickmanager.vote(sender, boolVote ? 1 : -1, null);
-                if (sender.hasPerm("cancelVotekick") && boolVote == false) {
+                if ((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false) {
                     output("Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.");
                 }
                 if (sender.hasPerm("kick") && boolVote == true) {
@@ -1230,11 +1235,20 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                 switch (vote.toLowerCase()) {
                     case "cancel":
                     case "c":
-                        Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                        if (canCancelBecauseInitiator) {
+                            Call.sendMessage("[lightgray]Vote canceled by initiator[orange] ".concat(sender.name, "[lightgray]."));
+                        }
+                        else {
+                            if (!sender.hasPerm("cancelVotekick"))
+                                (0, commands_1.fail)("You do not have permission to cancel votekicks.");
+                            Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                        }
                         votekickmanager.forceVote(false);
                         break;
                     case "force":
                     case "f":
+                        if (!sender.hasPerm("kick"))
+                            (0, commands_1.fail)("You do not have permission to force votekicks.");
                         Call.sendMessage("[lightgray]Vote forced by staff member[orange] ".concat(sender.name, "[lightgray]."));
                         votekickmanager.forceVote(true);
                         break;

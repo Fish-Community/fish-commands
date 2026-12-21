@@ -898,7 +898,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		description: "Starts a vote to kick a player.",
 		perm: Perm.votekick,
 		init(){
-			const votekickmanager = new VoteManager<[FishPlayer<true>, string]>(
+			const votekickmanager = new VoteManager<[target: FishPlayer<true>, initiator: FishPlayer<true>]>(
 				Duration.seconds(22),
 				["absolute", 3],
 				//this line is still necessary to count votes correctly if a player changes team
@@ -941,10 +941,11 @@ Please stop attacking and [lime]build defenses[] first!`
 				if(target != votekickmanager.session.data[0]) fail(`A vote is already in progress.`);
 				else votekickmanager.vote(sender, 1, null);
 			} else {
-				votekickmanager.start(sender, 1, [target, reason]);
 				if(filterMessage(sender, reason, true, "strict")){
 					reason = text.chatFilterReplacement.highlight() + text.chatFilterReplacement.message();
 				}
+				if(!sender.hasPerm("votekick")) return; //the filterMessage() call may cause automod to stop the player, if this happens abort
+				votekickmanager.start(sender, 1, [target, sender]);
 				const message = `[lightgray]Reason:[orange] ${reason}[lightgray].`;
 				if(sender.hasPerm("chat")) Call.sendMessage(message);
 				else FishPlayer.messageMuted(message);
@@ -957,13 +958,14 @@ Please stop attacking and [lime]build defenses[] first!`
 		description: "Vote on an active votekick.",
 		perm: Perm.votekick,
 		handler({sender, args: { vote }, allCommands, output}){
-			const votekickmanager = allCommands.votekick.data as VoteManager<{}>;
+			const votekickmanager = allCommands.votekick.data as VoteManager<any>;
 			if(!votekickmanager.session) fail(`Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]`);
 
+			const canCancelBecauseInitiator = sender == votekickmanager.session.data[1] && sender.suspicionLevel() == 0;
 			const boolVote = getBool(vote);
 			if(boolVote != null){
 				votekickmanager.vote(sender, boolVote ? 1 : -1, null);
-				if(sender.hasPerm("cancelVotekick") && boolVote == false){
+				if((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false){
 					output(`Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.`);
 				}
 				if(sender.hasPerm("kick") && boolVote == true){
@@ -972,10 +974,16 @@ Please stop attacking and [lime]build defenses[] first!`
 			} else {
 				switch(vote.toLowerCase()){
 					case "cancel": case "c":
-						Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.name}[lightgray].`);
+						if(canCancelBecauseInitiator){
+							Call.sendMessage(`[lightgray]Vote canceled by initiator[orange] ${sender.name}[lightgray].`);
+						} else {
+							if(!sender.hasPerm("cancelVotekick")) fail(`You do not have permission to cancel votekicks.`);
+							Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.name}[lightgray].`);
+						}
 						votekickmanager.forceVote(false);
 						break;
-						case "force": case "f":
+					case "force": case "f":
+						if(!sender.hasPerm("kick")) fail(`You do not have permission to force votekicks.`);
 						Call.sendMessage(`[lightgray]Vote forced by staff member[orange] ${sender.name}[lightgray].`);
 						votekickmanager.forceVote(true);
 						break;
