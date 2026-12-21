@@ -279,8 +279,11 @@ Events.on(EventType.ServerLoadEvent, function () {
                     return -1;
                 if (data.team == globals_1.fishState.teamAssignerMode)
                     return 999;
-                var count = otherPlayers_1.filter(function (p) { return p.team() == data.team; }).length;
-                Log.debug("team @ has @ players", data.team, count);
+                var count = otherPlayers_1.filter(function (p) { return p.team() == data.team; }).map(function (p) {
+                    var winRate = p.stats.gamesFinished < 15 ? 0.5 : p.stats.gamesWon / p.stats.gamesFinished;
+                    return winRate > 0.75 ? 2 : winRate > 0.6 ? 1.5 : 1;
+                }).reduce(function (a, b) { return a + b; }, 0);
+                Log.debug("team @ has @ score", data.team, count);
                 return count + Mathf.random(-0.1, 0.1);
             }));
             return re == null ? Vars.state.rules.defaultTeam : re.team;

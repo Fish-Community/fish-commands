@@ -241,8 +241,11 @@ Events.on(EventType.ServerLoadEvent, () => {
 				//Only if the team is valid
 				if(data.team == preferredTeam) return -1;
 				if(data.team == fishState.teamAssignerMode) return 999;
-				const count = otherPlayers.filter(p => p.team() == data.team).length;
-				Log.debug("team @ has @ players", data.team, count);
+				const count = otherPlayers.filter(p => p.team() == data.team).map(p => {
+					const winRate = p.stats.gamesFinished < 15 ? 0.5 : p.stats.gamesWon / p.stats.gamesFinished;
+					return winRate > 0.75 ? 2 : winRate > 0.6 ? 1.5 : 1;
+				}).reduce((a, b) => a + b, 0);
+				Log.debug("team @ has @ score", data.team, count);
 				return count + Mathf.random(-0.1, 0.1);
 			}));
 			return re == null ? Vars.state.rules.defaultTeam : re.team;
