@@ -1229,16 +1229,16 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                         }
                     }
                     else if (sender.hasPerm("immediatelyVotekickNewPlayers") && target.isSuspicious("high")) {
-                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.requiredVotes(), votekickmanager.requiredVotes()));
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.requiredVotes(), votekickmanager.requiredVotes()));
                         votekickmanager.forceVote(true);
                     }
                     else if (target.isSuspicious("high")) {
                         votekickmanager.voteCustom(1);
-                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
                     }
                     else if (target.hasPerm("trusted")) {
                         votekickmanager.voteCustom(-2);
-                        Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
+                        Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
                     }
                 }
             }
