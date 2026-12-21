@@ -1139,7 +1139,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             //this line is still necessary to count votes correctly if a player changes team
             function (fishP, _a) {
                 var _b = __read(_a, 1), target = _b[0];
-                return fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams");
+                return (fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")) && fishP != target;
             })
                 //these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
                 .on("success", function (t, _a) {
@@ -1147,7 +1147,8 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                 return target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000);
             })
                 .on("vote failed", function (t) { return Call.sendMessage("[lightgray]Vote failed. Not enough votes to kick[orange] ".concat(t.session.data[0].name, "[lightgray].")); })
-                .on("vote passed", function (t, _a) {
+                //use "success" to print the message so that it also fires on forced votes
+                .on("success", function (t, _a) {
                 var _b = __read(_a, 1), target = _b[0];
                 return Call.sendMessage("[orange]Vote passed.[scarlet] ".concat(target.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
             })
@@ -1184,6 +1185,8 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, votekickmanager = _a.data, f = _a.f;
             if (sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
                 (0, commands_1.fail)("You do not have permission to votekick players on other teams.");
+            if (sender == target)
+                (0, commands_1.fail)("You can't vote to kick yourself.");
             if (Groups.player.size() < 3)
                 (0, commands_1.fail)("At least 3 players are needed to start a votekick.");
             if (target.hasPerm("bypassVotekick"))
@@ -1199,13 +1202,38 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             }
         }
     }), vote: {
-        args: ["vote:boolean"],
+        args: ["vote:string"],
         description: "Use /votekick instead.",
         perm: commands_1.Perm.play,
         handler: function (_a) {
-            var sender = _a.sender, args = _a.args, allCommands = _a.allCommands;
+            var sender = _a.sender, vote = _a.args.vote, allCommands = _a.allCommands, output = _a.output;
             var votekickmanager = allCommands.votekick.data;
-            votekickmanager.vote(sender, args ? 1 : -1);
+            if (!votekickmanager.session)
+                (0, commands_1.fail)("Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]");
+            var boolVote = (0, utils_1.getBool)(vote);
+            if (boolVote != null) {
+                votekickmanager.vote(sender, boolVote ? 1 : -1, null);
+                if (sender.hasPerm("cancelVotekick") && boolVote == false) {
+                    output("Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.");
+                }
+                if (sender.hasPerm("kick") && boolVote == true) {
+                    output("Voted yes. You have permission to use [accent]/kick[], consider using that instead unless you are kicking a player for unintentionally harming the team.");
+                }
+            }
+            else {
+                switch (vote.toLowerCase()) {
+                    case "cancel":
+                    case "c":
+                        Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                        votekickmanager.forceVote(false);
+                        break;
+                    case "force":
+                    case "f":
+                        Call.sendMessage("[lightgray]Vote forced by staff member[orange] ".concat(sender.name, "[lightgray]."));
+                        votekickmanager.forceVote(true);
+                        break;
+                }
+            }
         }
     }, forcenextmap: {
         args: ["map:mapOrRandom"],

@@ -16,7 +16,7 @@ import { FishPlayer } from "/players";
 import { Rank, RoleFlag } from "/ranks";
 import { getTileHistory } from "/tilelog";
 import { getLanguageFromCache, isLanguageAvailable, Language, languageCache, setPlayerLanguageEntry } from "/translation";
-import { formatTime, formatTimeRelative, getColor, logAction, nearbyEnemyTile, neutralGameover, skipWaves, teleportPlayer } from "/utils";
+import { formatTime, formatTimeRelative, getBool, getColor, logAction, nearbyEnemyTile, neutralGameover, skipWaves, teleportPlayer } from "/utils";
 import { VoteManager } from "/votes";
 
 export const commands = commandList({
@@ -902,12 +902,13 @@ Please stop attacking and [lime]build defenses[] first!`
 				Duration.seconds(22),
 				["absolute", 3],
 				//this line is still necessary to count votes correctly if a player changes team
-				(fishP, [target]) => fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")
+				(fishP, [target]) => (fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")) && fishP != target
 			)
 				//these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
 				.on("success", (t, [target]) => target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000))
 				.on("vote failed", (t) => Call.sendMessage(`[lightgray]Vote failed. Not enough votes to kick[orange] ${t.session!.data[0].name}[lightgray].`))
-				.on("vote passed", (t, [target]) => Call.sendMessage(`[orange]Vote passed.[scarlet] ${target.name}[orange] will be banned from the server for ${NetServer.kickDuration / 60} minutes.`))
+				//use "success" to print the message so that it also fires on forced votes
+				.on("success", (t, [target]) => Call.sendMessage(`[orange]Vote passed.[scarlet] ${target.name}[orange] will be banned from the server for ${NetServer.kickDuration / 60} minutes.`))
 				.on("player vote change", (t, [target], player, votes) => Call.sendMessage(`[lightgray]${player.name}[lightgray] has voted on kicking[orange] ${target.name}[lightgray].[accent] (${votes}/${t.requiredVotes()})\n[lightgray]Type[orange] /vote <y/n>[] to agree.`));
 			Events.on(EventType.PlayerLeave, e => {
 				const player = e.player;
@@ -933,6 +934,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		handler({args: { target, reason }, sender, data: votekickmanager, f}){
 			if(sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
 				fail(`You do not have permission to votekick players on other teams.`);
+			if(sender == target) fail(`You can't vote to kick yourself.`);
 			if(Groups.player.size() < 3) fail(`At least 3 players are needed to start a votekick.`);
 			if(target.hasPerm("bypassVotekick")) fail(f`Player ${target} cannot be votekicked.`);
 			if(votekickmanager.session){
@@ -945,12 +947,34 @@ Please stop attacking and [lime]build defenses[] first!`
 	}),
 
 	vote: {
-		args: ["vote:boolean"],
+		args: ["vote:string"],
 		description: "Use /votekick instead.",
 		perm: Perm.play,
-		handler({sender, args, allCommands}){
-			const votekickmanager = allCommands.votekick.data;
-			votekickmanager.vote(sender, args ? 1 : -1);
+		handler({sender, args: { vote }, allCommands, output}){
+			const votekickmanager = allCommands.votekick.data as VoteManager<{}>;
+			if(!votekickmanager.session) fail(`Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]`);
+
+			const boolVote = getBool(vote);
+			if(boolVote != null){
+				votekickmanager.vote(sender, boolVote ? 1 : -1, null);
+				if(sender.hasPerm("cancelVotekick") && boolVote == false){
+					output(`Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.`);
+				}
+				if(sender.hasPerm("kick") && boolVote == true){
+					output(`Voted yes. You have permission to use [accent]/kick[], consider using that instead unless you are kicking a player for unintentionally harming the team.`);
+				}
+			} else {
+				switch(vote.toLowerCase()){
+					case "cancel": case "c":
+						Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.name}[lightgray].`);
+						votekickmanager.forceVote(false);
+						break;
+						case "force": case "f":
+						Call.sendMessage(`[lightgray]Vote forced by staff member[orange] ${sender.name}[lightgray].`);
+						votekickmanager.forceVote(true);
+						break;
+				}
+			}
 		}
 	},
 
