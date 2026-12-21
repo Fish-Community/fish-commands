@@ -241,7 +241,7 @@ exports.commands = (0, commands_1.commandList)({
     kick: {
         args: ["player:player", "duration:time?", "reason:string?"],
         description: 'Kick a player with optional reason.',
-        perm: commands_1.Perm.mod,
+        perm: commands_1.Perm.kick,
         requirements: [commands_1.Req.moderate("player")],
         handler: function (_a) {
             var _b, _c, _d;
@@ -260,7 +260,7 @@ exports.commands = (0, commands_1.commandList)({
     masskick: {
         args: ["blacklist:boolean?"],
         description: "Kick new players en masse. They are only kicked for 60 seconds if blacklist=false.",
-        perm: commands_1.Perm.mod,
+        perm: commands_1.Perm.kick,
         handler: function (_a) {
             return __awaiter(this, arguments, void 0, function (_b) {
                 var options, result;

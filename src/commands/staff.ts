@@ -79,7 +79,7 @@ export const commands = commandList({
 	kick: {
 		args: ["player:player", "duration:time?", "reason:string?"],
 		description: 'Kick a player with optional reason.',
-		perm: Perm.mod,
+		perm: Perm.kick,
 		requirements: [Req.moderate("player")],
 		handler({args, outputSuccess, f, sender}){
 			if(!sender.hasPerm("admin") && args.duration && args.duration > Duration.hours(6)) fail(`Maximum kick duration is 6 hours.`);
@@ -94,7 +94,7 @@ export const commands = commandList({
 	masskick: {
 		args: ["blacklist:boolean?"],
 		description: "Kick new players en masse. They are only kicked for 60 seconds if blacklist=false.",
-		perm: Perm.mod,
+		perm: Perm.kick,
 		async handler({args: { blacklist = true }, sender, outputSuccess, f}){
 			while(true){
 				// eslint-disable-next-line @typescript-eslint/array-type
