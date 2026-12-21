@@ -1133,7 +1133,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
     }), votekick: (0, commands_1.command)({
         args: ["target:playerOn", "reason:string"],
         description: "Starts a vote to kick a player.",
-        perm: commands_1.Perm.play,
+        perm: commands_1.Perm.votekick,
         init: function () {
             var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["absolute", 3], 
             //this line is still necessary to count votes correctly if a player changes team
@@ -1199,12 +1199,17 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             }
             else {
                 votekickmanager.start(sender, 1, [target, reason]);
+                var message = "[lightgray]Reason:[orange] ".concat(reason, "[lightgray].");
+                if (sender.hasPerm("chat"))
+                    Call.sendMessage(message);
+                else
+                    players_1.FishPlayer.messageMuted(message);
             }
         }
     }), vote: {
         args: ["vote:string"],
-        description: "Use /votekick instead.",
-        perm: commands_1.Perm.play,
+        description: "Vote on an active votekick.",
+        perm: commands_1.Perm.votekick,
         handler: function (_a) {
             var sender = _a.sender, vote = _a.args.vote, allCommands = _a.allCommands, output = _a.output;
             var votekickmanager = allCommands.votekick.data;

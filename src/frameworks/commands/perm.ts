@@ -37,6 +37,7 @@ export class Perm {
 	"trusted"
 	);
 	static developer = new Perm("developer", fishP => fishP.hasFlag("developer"), "trusted");
+	static votekick = new Perm("votekick", (p):boolean => p.hasPerm("play"), "player");
 	static bypassVoteFreeze = new Perm("bypassVoteFreeze", "trusted");
 	static bypassVotekick = new Perm("bypassVotekick", "mod");
 	static cancelVotekick = new Perm("cancelVotekick", "mod");

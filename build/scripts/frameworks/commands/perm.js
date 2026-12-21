@@ -77,6 +77,7 @@ var Perm = /** @class */ (function () {
     Perm.bulkVisualEffects = new Perm("bulkVisualEffects", function (fishP) { return (((fishP.hasFlag("developer") || fishP.hasFlag("illusionist") || fishP.hasFlag("member")) && !fishP.stelled())
         || fishP.ranksAtLeast("mod")) && !fishP.hasFlag("no_effects"); }, "trusted");
     Perm.developer = new Perm("developer", function (fishP) { return fishP.hasFlag("developer"); }, "trusted");
+    Perm.votekick = new Perm("votekick", function (p) { return p.hasPerm("play"); }, "player");
     Perm.bypassVoteFreeze = new Perm("bypassVoteFreeze", "trusted");
     Perm.bypassVotekick = new Perm("bypassVotekick", "mod");
     Perm.cancelVotekick = new Perm("cancelVotekick", "mod");

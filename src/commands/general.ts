@@ -896,7 +896,7 @@ Please stop attacking and [lime]build defenses[] first!`
 	votekick: command({
 		args: ["target:playerOn", "reason:string"],
 		description: "Starts a vote to kick a player.",
-		perm: Perm.play,
+		perm: Perm.votekick,
 		init(){
 			const votekickmanager = new VoteManager<[FishPlayer<true>, string]>(
 				Duration.seconds(22),
@@ -942,14 +942,17 @@ Please stop attacking and [lime]build defenses[] first!`
 				else votekickmanager.vote(sender, 1, null);
 			} else {
 				votekickmanager.start(sender, 1, [target, reason]);
+				const message = `[lightgray]Reason:[orange] ${reason}[lightgray].`;
+				if(sender.hasPerm("chat")) Call.sendMessage(message);
+				else FishPlayer.messageMuted(message);
 			}
 		}
 	}),
 
 	vote: {
 		args: ["vote:string"],
-		description: "Use /votekick instead.",
-		perm: Perm.play,
+		description: "Vote on an active votekick.",
+		perm: Perm.votekick,
 		handler({sender, args: { vote }, allCommands, output}){
 			const votekickmanager = allCommands.votekick.data as VoteManager<{}>;
 			if(!votekickmanager.session) fail(`Nobody is being voted on. To start a votekick, use [accent]/votekick <target> <reason>[]`);
