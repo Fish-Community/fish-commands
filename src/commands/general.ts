@@ -893,30 +893,66 @@ Please stop attacking and [lime]build defenses[] first!`
 		}
 	}),
 
-	// votekick: command({
-	// 	args: ["target:player"],
-	// 	description: "Starts a vote to kick a player.",
-	// 	perm: Perm.play,
-	// 	data: new VoteManager<FishPlayer>(
-	// 		Duration.seconds(20),
-	// 		["absolute", 3],
-	// 		(fishP, target) => fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")
-	// 	),
-	// 	handler({args, sender, data: votekickmanager}){
-	// 		if(votekickmanager.session) fail(`There is already a votekick in progress.`);
-	// 		votekickmanager.start(sender, 1, args.target);
-	// 	}
-	// }),
+	votekick: command({
+		args: ["target:playerOn", "reason:string"],
+		description: "Starts a vote to kick a player.",
+		perm: Perm.play,
+		init(){
+			const votekickmanager = new VoteManager<[FishPlayer<true>, string]>(
+				Duration.seconds(22),
+				["absolute", 3],
+				//this line is still necessary to count votes correctly if a player changes team
+				(fishP, [target]) => fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")
+			)
+				//these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
+				.on("success", (t, [target]) => target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000))
+				.on("vote failed", (t) => Call.sendMessage(`[lightgray]Vote failed. Not enough votes to kick[orange] ${t.session!.data[0].name}[lightgray].`))
+				.on("vote passed", (t, [target]) => Call.sendMessage(`[orange]Vote passed.[scarlet] ${target.name}[orange] will be banned from the server for ${NetServer.kickDuration / 60} minutes.`))
+				.on("player vote change", (t, [target], player, votes) => Call.sendMessage(`[lightgray]${player.name}[lightgray] has voted on kicking[orange] ${target.name}[lightgray].[accent] (${votes}/${t.requiredVotes()})\n[lightgray]Type[orange] /vote <y/n>[] to agree.`));
+			Events.on(EventType.PlayerLeave, e => {
+				const player = e.player;
+				const fishP = FishPlayer.get(player);
+				if(votekickmanager.session?.data[0] == fishP){
+					//Anti votekick evasion
+					const votes = votekickmanager.currentVotes();
+					const shouldPass = () => {
+						if(fishP.hasPerm("bypassVotekick")) return false;
+						if(fishP.hasPerm("bypassVoteFreeze")) return votes >= votekickmanager.requiredVotes();
+						if(fishP.suspicionLevel() < 2) return votes >= 2;
+						return votes >= 1;
+					};
+					if(shouldPass()){
+						//Pass the votekick
+						Call.sendMessage(`[orange]Vote passed because the target left.[scarlet] ${player.name}[orange] will be banned from the server for ${NetServer.kickDuration / 60} minutes.`);
+						votekickmanager.forceVote(true);
+					}
+				}
+			});
+			return votekickmanager;
+		},
+		handler({args: { target, reason }, sender, data: votekickmanager, f}){
+			if(sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
+				fail(`You do not have permission to votekick players on other teams.`);
+			if(Groups.player.size() < 3) fail(`At least 3 players are needed to start a votekick.`);
+			if(target.hasPerm("bypassVotekick")) fail(f`Player ${target} cannot be votekicked.`);
+			if(votekickmanager.session){
+				if(target != votekickmanager.session.data[0]) fail(`A vote is already in progress.`);
+				else votekickmanager.vote(sender, 1, null);
+			} else {
+				votekickmanager.start(sender, 1, [target, reason]);
+			}
+		}
+	}),
 
-	// vote: {
-	// 	 args: ["vote:boolean"],
-	// 	 description: "Use /votekick instead.",
-	// 	 perm: Perm.play,
-	// 	 handler({sender, args, allCommands}){
-	// 		const votekickmanager = allCommands.votekick.data;
-	// 		votekickmanager.handleVote(sender, args ? 1 : -1);
-	// 	 }
-	// },
+	vote: {
+		args: ["vote:boolean"],
+		description: "Use /votekick instead.",
+		perm: Perm.play,
+		handler({sender, args, allCommands}){
+			const votekickmanager = allCommands.votekick.data;
+			votekickmanager.vote(sender, args ? 1 : -1);
+		}
+	},
 
 	forcenextmap: {
 		args: ["map:mapOrRandom"],

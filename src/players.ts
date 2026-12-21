@@ -609,27 +609,6 @@ export class FishPlayer<Connected extends boolean = boolean> {
 		//at PlayerLeaveEvent, the player is still added
 		if(!fishP) return;
 
-		if(
-			Vars.netServer.currentlyKicking &&
-			Reflect.get(Vars.netServer.currentlyKicking, "target") == player
-		){
-			//Anti votekick evasion
-			const votes = Reflect.get(Vars.netServer.currentlyKicking, "votes") as number;
-			if((() => {
-				if(fishP.hasPerm("bypassVotekick")) return false;
-				if(fishP.hasPerm("bypassVoteFreeze")) return votes >= Vars.netServer.votesRequired();
-				if(fishP.info().timesJoined > 50) return votes >= 2;
-				return votes >= 1;
-			})()){
-				const kickDuration = NetServer.kickDuration;
-				//Pass the votekick
-				Call.sendMessage(`[orange]Vote passed.[scarlet] ${player.name}[orange] will be banned from the server for ${kickDuration / 60} minutes.`);
-				player.kick(Packets.KickReason.vote, kickDuration * 1000); //it is stored in seconds but needs to be converted to millis
-				(Reflect.get(Vars.netServer.currentlyKicking, "task") as TimerTask).cancel();
-				Vars.netServer.currentlyKicking = null;
-			}
-		}
-
 		//Clear temporary states such as menu and taphandler
 		fishP.activeMenus = [];
 		fishP.tapInfo.commandName = null;

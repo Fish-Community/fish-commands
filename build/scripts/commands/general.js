@@ -1130,31 +1130,84 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var sender = _a.sender, manager = _a.data.manager;
             manager.vote(sender, 1, 0); //No weighting for RTV except for removing AFK players
         }
-    }), 
-    // votekick: command({
-    // 	args: ["target:player"],
-    // 	description: "Starts a vote to kick a player.",
-    // 	perm: Perm.play,
-    // 	data: new VoteManager<FishPlayer>(
-    // 		Duration.seconds(20),
-    // 		["absolute", 3],
-    // 		(fishP, target) => fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams")
-    // 	),
-    // 	handler({args, sender, data: votekickmanager}){
-    // 		if(votekickmanager.session) fail(`There is already a votekick in progress.`);
-    // 		votekickmanager.start(sender, 1, args.target);
-    // 	}
-    // }),
-    // vote: {
-    // 	 args: ["vote:boolean"],
-    // 	 description: "Use /votekick instead.",
-    // 	 perm: Perm.play,
-    // 	 handler({sender, args, allCommands}){
-    // 		const votekickmanager = allCommands.votekick.data;
-    // 		votekickmanager.handleVote(sender, args ? 1 : -1);
-    // 	 }
-    // },
-    forcenextmap: {
+    }), votekick: (0, commands_1.command)({
+        args: ["target:playerOn", "reason:string"],
+        description: "Starts a vote to kick a player.",
+        perm: commands_1.Perm.play,
+        init: function () {
+            var votekickmanager = new votes_1.VoteManager(funcs_1.Duration.seconds(22), ["absolute", 3], 
+            //this line is still necessary to count votes correctly if a player changes team
+            function (fishP, _a) {
+                var _b = __read(_a, 1), target = _b[0];
+                return fishP.team() == target.team() || fishP.hasPerm("voteOtherTeams");
+            })
+                //these messages should be kept identical to vanilla so that mods that add buttons and stuff still work
+                .on("success", function (t, _a) {
+                var _b = __read(_a, 1), target = _b[0];
+                return target.kick(Packets.KickReason.vote, NetServer.kickDuration * 1000);
+            })
+                .on("vote failed", function (t) { return Call.sendMessage("[lightgray]Vote failed. Not enough votes to kick[orange] ".concat(t.session.data[0].name, "[lightgray].")); })
+                .on("vote passed", function (t, _a) {
+                var _b = __read(_a, 1), target = _b[0];
+                return Call.sendMessage("[orange]Vote passed.[scarlet] ".concat(target.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
+            })
+                .on("player vote change", function (t, _a, player, votes) {
+                var _b = __read(_a, 1), target = _b[0];
+                return Call.sendMessage("[lightgray]".concat(player.name, "[lightgray] has voted on kicking[orange] ").concat(target.name, "[lightgray].[accent] (").concat(votes, "/").concat(t.requiredVotes(), ")\n[lightgray]Type[orange] /vote <y/n>[] to agree."));
+            });
+            Events.on(EventType.PlayerLeave, function (e) {
+                var _a;
+                var player = e.player;
+                var fishP = players_1.FishPlayer.get(player);
+                if (((_a = votekickmanager.session) === null || _a === void 0 ? void 0 : _a.data[0]) == fishP) {
+                    //Anti votekick evasion
+                    var votes_2 = votekickmanager.currentVotes();
+                    var shouldPass = function () {
+                        if (fishP.hasPerm("bypassVotekick"))
+                            return false;
+                        if (fishP.hasPerm("bypassVoteFreeze"))
+                            return votes_2 >= votekickmanager.requiredVotes();
+                        if (fishP.suspicionLevel() < 2)
+                            return votes_2 >= 2;
+                        return votes_2 >= 1;
+                    };
+                    if (shouldPass()) {
+                        //Pass the votekick
+                        Call.sendMessage("[orange]Vote passed because the target left.[scarlet] ".concat(player.name, "[orange] will be banned from the server for ").concat(NetServer.kickDuration / 60, " minutes."));
+                        votekickmanager.forceVote(true);
+                    }
+                }
+            });
+            return votekickmanager;
+        },
+        handler: function (_a) {
+            var _b = _a.args, target = _b.target, reason = _b.reason, sender = _a.sender, votekickmanager = _a.data, f = _a.f;
+            if (sender.team() != target.team() && !sender.hasPerm("voteOtherTeams"))
+                (0, commands_1.fail)("You do not have permission to votekick players on other teams.");
+            if (Groups.player.size() < 3)
+                (0, commands_1.fail)("At least 3 players are needed to start a votekick.");
+            if (target.hasPerm("bypassVotekick"))
+                (0, commands_1.fail)(f(templateObject_18 || (templateObject_18 = __makeTemplateObject(["Player ", " cannot be votekicked."], ["Player ", " cannot be votekicked."])), target));
+            if (votekickmanager.session) {
+                if (target != votekickmanager.session.data[0])
+                    (0, commands_1.fail)("A vote is already in progress.");
+                else
+                    votekickmanager.vote(sender, 1, null);
+            }
+            else {
+                votekickmanager.start(sender, 1, [target, reason]);
+            }
+        }
+    }), vote: {
+        args: ["vote:boolean"],
+        description: "Use /votekick instead.",
+        perm: commands_1.Perm.play,
+        handler: function (_a) {
+            var sender = _a.sender, args = _a.args, allCommands = _a.allCommands;
+            var votekickmanager = allCommands.votekick.data;
+            votekickmanager.vote(sender, args ? 1 : -1);
+        }
+    }, forcenextmap: {
         args: ["map:mapOrRandom"],
         description: 'Override the next map in queue.',
         perm: commands_1.Perm.admin.exceptModes({
@@ -1482,7 +1535,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             unit.maxHealth = args.type.health; //because half-dead units aren't fun
             unit.set(x, y);
             unit.add();
-            outputSuccess(f(templateObject_20 || (templateObject_20 = __makeTemplateObject(["Spawned a ", " that is partly a ", "."], ["Spawned a ", " that is partly a ", "."])), args.type, args.base));
+            outputSuccess(f(templateObject_21 || (templateObject_21 = __makeTemplateObject(["Spawned a ", " that is partly a ", "."], ["Spawned a ", " that is partly a ", "."])), args.type, args.base));
         }
     }, achievement: {
         args: ["name:string?", "verbose:boolean?"],
@@ -1498,7 +1551,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                             name = Strings.stripColors(name.toLowerCase());
                             matching = achievements_1.Achievement.all.filter(function (a) { return Strings.stripColors(a.name).toLowerCase().includes(name); });
                             if (matching.length == 0)
-                                (0, commands_1.fail)(f(templateObject_21 || (templateObject_21 = __makeTemplateObject(["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."], ["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."])), name));
+                                (0, commands_1.fail)(f(templateObject_22 || (templateObject_22 = __makeTemplateObject(["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."], ["No achievements found with name ", ". To view all achievements, run [accent]/achievements[]."])), name));
                             if (!(matching.length > 2)) return [3 /*break*/, 2];
                             return [4 /*yield*/, menus_1.Menu.pagedList(sender, "Achievement", "Select an achievement to view", matching, {
                                     onCancel: "reject",
@@ -1513,7 +1566,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                             _g.label = 3;
                         case 3:
                             achievement = _c;
-                            output(config_1.FColor.achievement(templateObject_22 || (templateObject_22 = __makeTemplateObject(["Achievement ", " ", "\n[white]--------------[]\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "", "", ""], ["\\\nAchievement ", " ", "\n[white]--------------[]\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "\\\n", "\\\n", "\\\n"])), achievement.icon, copy(achievement.name), copy(achievement.description + (achievement.extendedDescription ? ("\n" + "[gray]".concat(achievement.extendedDescription)) : "")), achievement.modesText, f.boolGood(achievement.has(sender)), verbose ? "[gray]ID: (".concat(achievement.nid, ")").concat(achievement.sid, "\n") : "", verbose ? "[gray]Notifies: ".concat(achievement.notify, "\n") : "", achievement.hidden ? "This achievement is secret." : ""));
+                            output(config_1.FColor.achievement(templateObject_23 || (templateObject_23 = __makeTemplateObject(["Achievement ", " ", "\n[white]--------------[]\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "", "", ""], ["\\\nAchievement ", " ", "\n[white]--------------[]\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "\\\n", "\\\n", "\\\n"])), achievement.icon, copy(achievement.name), copy(achievement.description + (achievement.extendedDescription ? ("\n" + "[gray]".concat(achievement.extendedDescription)) : "")), achievement.modesText, f.boolGood(achievement.has(sender)), verbose ? "[gray]ID: (".concat(achievement.nid, ")").concat(achievement.sid, "\n") : "", verbose ? "[gray]Notifies: ".concat(achievement.notify, "\n") : "", achievement.hidden ? "This achievement is secret." : ""));
                             return [2 /*return*/];
                     }
                 });
@@ -1531,7 +1584,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                         case 0: return [4 /*yield*/, menus_1.Menu.textPages(sender, achievements_1.Achievement.all.filter(function (a) { return !a.hidden || a.has(target); })
                                 .map(function (a) { return [
                                 "".concat(a.icon, "[] ").concat(a.name),
-                                function () { return config_1.FColor.achievement(templateObject_23 || (templateObject_23 = __makeTemplateObject(["", "\nAllowed modes: ", "\nUnlocked: ", "\n", ""], ["\\\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "\\\n"])), a.description + (a.extendedDescription ? ("\n" + "[gray]".concat(a.extendedDescription)) : ""), a.modesText, f.boolGood(a.has(target)), a.hidden ? "This achievement is secret." : ""); }
+                                function () { return config_1.FColor.achievement(templateObject_24 || (templateObject_24 = __makeTemplateObject(["", "\nAllowed modes: ", "\nUnlocked: ", "\n", ""], ["\\\n", "\nAllowed modes: ", "\nUnlocked: ", "\n", "\\\n"])), a.description + (a.extendedDescription ? ("\n" + "[gray]".concat(a.extendedDescription)) : ""), a.modesText, f.boolGood(a.has(target)), a.hidden ? "This achievement is secret." : ""); }
                             ]; }))];
                         case 1:
                             _d.sent();
@@ -1639,7 +1692,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             var _b = _a.args, target = _b.target, string = _b.string, sender = _a.sender, f = _a.f, outputSuccess = _a.outputSuccess;
             Call.copyToClipboard(target.con(), string);
             target.sendMessage("[accent]Copy: ".concat(sender.prefixedName, "[accent] sent you some text to copy."));
-            outputSuccess(f(templateObject_26 || (templateObject_26 = __makeTemplateObject(["Sent text to ", ""], ["Sent text to ", ""])), target));
+            outputSuccess(f(templateObject_27 || (templateObject_27 = __makeTemplateObject(["Sent text to ", ""], ["Sent text to ", ""])), target));
         }
     }, noteam: {
         args: [],
@@ -1652,7 +1705,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     switch (_c.label) {
                         case 0:
                             if (globals_1.fishState.teamAssignerMode instanceof Team) {
-                                (0, commands_1.fail)(f(templateObject_27 || (templateObject_27 = __makeTemplateObject(["Team ", " is already playing 1 v all."], ["Team ", " is already playing 1 v all."])), globals_1.fishState.teamAssignerMode));
+                                (0, commands_1.fail)(f(templateObject_28 || (templateObject_28 = __makeTemplateObject(["Team ", " is already playing 1 v all."], ["Team ", " is already playing 1 v all."])), globals_1.fishState.teamAssignerMode));
                             }
                             return [4 /*yield*/, menus_1.Menu.confirm(sender, "Are you sure you want to play 1 vs all? All other players will be assigned to the other teams.")];
                         case 1:
@@ -1665,4 +1718,4 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             });
         }
     } }));
-var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17, templateObject_18, templateObject_19, templateObject_20, templateObject_21, templateObject_22, templateObject_23, templateObject_24, templateObject_25, templateObject_26, templateObject_27;
+var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17, templateObject_18, templateObject_19, templateObject_20, templateObject_21, templateObject_22, templateObject_23, templateObject_24, templateObject_25, templateObject_26, templateObject_27, templateObject_28;
