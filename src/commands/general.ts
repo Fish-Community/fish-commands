@@ -804,7 +804,7 @@ Please stop attacking and [lime]build defenses[] first!`
 			} else {
 				if(force) Call.sendMessage(`VNW: [green]Vote was forced by admin [yellow]${sender.name}[green], skipping wave.`);
 				else Call.sendMessage(`VNW: [red]Votes cleared by admin [yellow]${sender.name}[red].`);
-				allCommands.vnw.data.manager.forceVote(force);
+				allCommands.vnw.data.manager.forceVote(force, null);
 			}
 		},
 	},
@@ -867,11 +867,11 @@ Please stop attacking and [lime]build defenses[] first!`
 		handler({args:{force = true}, sender, allCommands}){
 			if(allCommands.rtv.data.manager.session == null){
 				if(!force) fail(`Cannot clear votes for RTV because no vote is currently ongoing.`);
-				allCommands.rtv.data.manager.forceVote(true);
+				allCommands.rtv.data.manager.forceVote(true, {});
 			} else {
 				if(force) Call.sendMessage(`RTV: [green]Vote was forced by admin [yellow]${sender.name}[green].`);
 				else Call.sendMessage(`RTV: [red]Votes cleared by admin [yellow]${sender.name}[red].`);
-				allCommands.rtv.data.manager.forceVote(force);
+				allCommands.rtv.data.manager.forceVote(force, null);
 			}
 		}
 	},
@@ -923,7 +923,7 @@ Please stop attacking and [lime]build defenses[] first!`
 					return votes >= 1;
 				};
 				if(shouldPass()){
-					votekickmanager.forceVote(true);
+					votekickmanager.forceVote(true, null);
 				}
 				//otherwise, wait till the timer ends
 			}
@@ -973,11 +973,11 @@ Please stop attacking and [lime]build defenses[] first!`
 						} else {
 							Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
 							sender.kick("You are not allowed to votekick other players while marked.", 2);
-							votekickmanager.forceVote(false);
+							votekickmanager.forceVote(false, null);
 						}
 					} else if(sender.hasPerm("immediatelyVotekickNewPlayers") && target.isSuspicious("high")){
 						Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.requiredVotes(), votekickmanager.requiredVotes()));
-						votekickmanager.forceVote(true);
+						votekickmanager.forceVote(true, null);
 					} else if(target.isSuspicious("high")){
 						votekickmanager.voteCustom(1);
 						Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.currentVotes(), votekickmanager.requiredVotes()));
@@ -1003,7 +1003,7 @@ Please stop attacking and [lime]build defenses[] first!`
 			if(boolVote != null){
 				const result = checkVotekickAction(sender, votekickmanager.session.data, false);
 				if(result == "block") return;
-				else if(result == "cancel") votekickmanager.forceVote(false);
+				else if(result == "cancel") votekickmanager.forceVote(false, null);
 
 				votekickmanager.vote(sender, boolVote ? 1 : -1, null);
 				if((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false){
@@ -1021,12 +1021,12 @@ Please stop attacking and [lime]build defenses[] first!`
 							if(!sender.hasPerm("cancelVotekick")) fail(`You do not have permission to cancel votekicks.`);
 							Call.sendMessage(`[lightgray]Vote canceled by staff member[orange] ${sender.prefixedName}[lightgray].`);
 						}
-						votekickmanager.forceVote(false);
+						votekickmanager.forceVote(false, null);
 						break;
 					case "force": case "f":
 						if(!sender.hasPerm("kick")) fail(`You do not have permission to force votekicks.`);
 						Call.sendMessage(`[lightgray]Vote forced by staff member[orange] ${sender.prefixedName}[lightgray].`);
-						votekickmanager.forceVote(true);
+						votekickmanager.forceVote(true, null);
 						break;
 				}
 			}
@@ -1181,7 +1181,7 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 	surrender: command(() => {
 		const prefix = "[orange]Surrender[white]: ";
 		const managers = Team.all.map(team =>
-			new VoteManager<number>(
+			new VoteManager(
 				Duration.minutes(1.5),
 				["fractionOfVoters", Gamemode.hexed() ? 1 : 3/4],
 				p => p.team() == team,
@@ -1227,12 +1227,12 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 					} else {
 						manager.messageEligibleVoters(prefix + `Votes cleared by admin ${sender.name}[white].`);
 					}
-					manager.forceVote(force);
+					manager.forceVote(force, {});
 					return;
 				}
 				if(manager.getEligibleVoters().length == 1)
 					await Menu.confirmDangerous(sender, "Are you really sure you want to surrender? All of your buildings will be destroyed and the enemy team will win.");
-				manager.vote(sender, 1, 0);
+				manager.vote(sender, 1, {});
 			},
 		};
 	}),

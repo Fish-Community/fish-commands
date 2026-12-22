@@ -1027,7 +1027,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     Call.sendMessage("VNW: [green]Vote was forced by admin [yellow]".concat(sender.name, "[green], skipping wave."));
                 else
                     Call.sendMessage("VNW: [red]Votes cleared by admin [yellow]".concat(sender.name, "[red]."));
-                allCommands.vnw.data.manager.forceVote(force);
+                allCommands.vnw.data.manager.forceVote(force, null);
             }
         },
     }, vnw: (0, commands_1.command)({
@@ -1104,14 +1104,14 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             if (allCommands.rtv.data.manager.session == null) {
                 if (!force)
                     (0, commands_1.fail)("Cannot clear votes for RTV because no vote is currently ongoing.");
-                allCommands.rtv.data.manager.forceVote(true);
+                allCommands.rtv.data.manager.forceVote(true, {});
             }
             else {
                 if (force)
                     Call.sendMessage("RTV: [green]Vote was forced by admin [yellow]".concat(sender.name, "[green]."));
                 else
                     Call.sendMessage("RTV: [red]Votes cleared by admin [yellow]".concat(sender.name, "[red]."));
-                allCommands.rtv.data.manager.forceVote(force);
+                allCommands.rtv.data.manager.forceVote(force, null);
             }
         }
     }, rtv: (0, commands_1.command)({
@@ -1173,7 +1173,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                     return votes_2 >= 1;
                 };
                 if (shouldPass()) {
-                    votekickmanager.forceVote(true);
+                    votekickmanager.forceVote(true, null);
                 }
                 //otherwise, wait till the timer ends
             }
@@ -1225,12 +1225,12 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                         else {
                             Call.sendMessage(voteChangeMessage("[scarlet]Server", sender, "\u221E", votekickmanager.requiredVotes()));
                             sender.kick("You are not allowed to votekick other players while marked.", 2);
-                            votekickmanager.forceVote(false);
+                            votekickmanager.forceVote(false, null);
                         }
                     }
                     else if (sender.hasPerm("immediatelyVotekickNewPlayers") && target.isSuspicious("high")) {
                         Call.sendMessage(voteChangeMessage("[scarlet]Server", target, votekickmanager.requiredVotes(), votekickmanager.requiredVotes()));
-                        votekickmanager.forceVote(true);
+                        votekickmanager.forceVote(true, null);
                     }
                     else if (target.isSuspicious("high")) {
                         votekickmanager.voteCustom(1);
@@ -1259,7 +1259,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                 if (result == "block")
                     return;
                 else if (result == "cancel")
-                    votekickmanager.forceVote(false);
+                    votekickmanager.forceVote(false, null);
                 votekickmanager.vote(sender, boolVote ? 1 : -1, null);
                 if ((sender.hasPerm("cancelVotekick") || canCancelBecauseInitiator) && boolVote == false) {
                     output("Voted no. You have permission to immediately end this votekick: run [accent]/vote c[] to cancel the vote.");
@@ -1280,14 +1280,14 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                                 (0, commands_1.fail)("You do not have permission to cancel votekicks.");
                             Call.sendMessage("[lightgray]Vote canceled by staff member[orange] ".concat(sender.prefixedName, "[lightgray]."));
                         }
-                        votekickmanager.forceVote(false);
+                        votekickmanager.forceVote(false, null);
                         break;
                     case "force":
                     case "f":
                         if (!sender.hasPerm("kick"))
                             (0, commands_1.fail)("You do not have permission to force votekicks.");
                         Call.sendMessage("[lightgray]Vote forced by staff member[orange] ".concat(sender.prefixedName, "[lightgray]."));
-                        votekickmanager.forceVote(true);
+                        votekickmanager.forceVote(true, null);
                         break;
                 }
             }
@@ -1466,7 +1466,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                                 manager.messageEligibleVoters(prefix + "Votes cleared by admin ".concat(sender.name, "[white]."));
                                 _d.label = 3;
                             case 3:
-                                manager.forceVote(force);
+                                manager.forceVote(force, {});
                                 return [2 /*return*/];
                             case 4:
                                 if (!(manager.getEligibleVoters().length == 1)) return [3 /*break*/, 6];
@@ -1475,7 +1475,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                                 _d.sent();
                                 _d.label = 6;
                             case 6:
-                                manager.vote(sender, 1, 0);
+                                manager.vote(sender, 1, {});
                                 return [2 /*return*/];
                         }
                     });

@@ -96,8 +96,16 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 	}
 
 	/** Does not fire the events used to display messages, please print one before calling this */
-	forceVote(outcome:boolean){
-		if(!this.session) return;
+	forceVote(outcome:boolean, data:SessionData | null){
+		if(!this.session){
+			const task = Timer.schedule(() => {}, 60);
+			task.cancel();
+			this.session = {
+				data: data!,
+				timer: task,
+				votes: new Map()
+			};
+		}
 		if(outcome){
 			this.fire("success", [this.session.data, true]);
 		} else {

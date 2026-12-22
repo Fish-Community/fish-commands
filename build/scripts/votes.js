@@ -147,9 +147,16 @@ var VoteManager = /** @class */ (function (_super) {
         }
     };
     /** Does not fire the events used to display messages, please print one before calling this */
-    VoteManager.prototype.forceVote = function (outcome) {
-        if (!this.session)
-            return;
+    VoteManager.prototype.forceVote = function (outcome, data) {
+        if (!this.session) {
+            var task = Timer.schedule(function () { }, 60);
+            task.cancel();
+            this.session = {
+                data: data,
+                timer: task,
+                votes: new Map()
+            };
+        }
         if (outcome) {
             this.fire("success", [this.session.data, true]);
         }
