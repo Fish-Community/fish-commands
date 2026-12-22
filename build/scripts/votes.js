@@ -228,13 +228,13 @@ var VoteManager = /** @class */ (function (_super) {
         var votes = this.currentVotes();
         var required = this.requiredVotes();
         if (votes >= required && (this.endImmediately || end)) {
-            this.fire("success", [this.session.data, false]);
             this.fire("vote passed", [this.session.data, votes, required]);
+            this.fire("success", [this.session.data, false]);
             this.resetVote();
         }
         else if (end) {
-            this.fire("fail", [this.session.data, false]);
             this.fire("vote failed", [this.session.data, votes, required]);
+            this.fire("fail", [this.session.data, false]);
             this.resetVote();
         }
     };

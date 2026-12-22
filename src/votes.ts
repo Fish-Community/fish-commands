@@ -156,12 +156,12 @@ export class VoteManager<SessionData extends {}> extends EventEmitter<{
 		const votes = this.currentVotes();
 		const required = this.requiredVotes();
 		if(votes >= required && (this.endImmediately || end)){
-			this.fire("success", [this.session.data, false]);
 			this.fire("vote passed", [this.session.data, votes, required]);
+			this.fire("success", [this.session.data, false]);
 			this.resetVote();
 		} else if(end){
-			this.fire("fail", [this.session.data, false]);
 			this.fire("vote failed", [this.session.data, votes, required]);
+			this.fire("fail", [this.session.data, false]);
 			this.resetVote();
 		}
 	}
