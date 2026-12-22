@@ -481,7 +481,7 @@ Events.on(EventType.ServerLoadEvent, function () {
         var requestCooldown = fishP.ranksAtLeast("trusted") ? funcs_1.Duration.seconds(15) : funcs_1.Duration.minutes(2);
         if (Date.now() - fishP.lastRequestedData > requestCooldown) {
             fishP.lastRequestedData = Date.now();
-            sendPacketGenerator(player.con, true, 10, sendHistory(writeHistory(exports.tileHistory)));
+            sendPacketGenerator(player.con, true, 20, sendHistory(writeHistory(exports.tileHistory)));
         }
     });
 });
