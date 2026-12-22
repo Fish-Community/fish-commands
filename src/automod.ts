@@ -172,9 +172,9 @@ export function checkVotekickAction(fishP:FishPlayer, [target, initiator]:[FishP
 
 function checkChatMessage(fishP:FishPlayer<true>){
 	const susLevel = fishP.suspicionLevel();
-	if(!fishP.chatSpam.allow(14_300, susLevel == 3 ? 3 : susLevel == 2 ? 5 : 30)){
+	if(!fishP.chatSpam.allow(14_300, susLevel == 3 ? 4 : susLevel == 2 ? 7 : 25)){
 		if(susLevel == 3 || Date.now() > fishP.kickForSpamAt!){
-			fishP.kick("You have been kicked for spamming.", 30_000);
+			fishP.kick("You have been kicked for spamming.", 20_000);
 			if(Antibot.antiBotMode()) fishP.con().blacklist();
 		} else {
 			fishP.sendMessage("[scarlet]You are sending chat messages too quickly.");

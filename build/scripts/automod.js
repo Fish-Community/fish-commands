@@ -272,9 +272,9 @@ function checkVotekickAction(fishP, _a, isFirstVote) {
 }
 function checkChatMessage(fishP) {
     var susLevel = fishP.suspicionLevel();
-    if (!fishP.chatSpam.allow(14300, susLevel == 3 ? 3 : susLevel == 2 ? 5 : 30)) {
+    if (!fishP.chatSpam.allow(14300, susLevel == 3 ? 4 : susLevel == 2 ? 7 : 25)) {
         if (susLevel == 3 || Date.now() > fishP.kickForSpamAt) {
-            fishP.kick("You have been kicked for spamming.", 30000);
+            fishP.kick("You have been kicked for spamming.", 20000);
             if (exports.Antibot.antiBotMode())
                 fishP.con().blacklist();
         }
