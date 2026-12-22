@@ -17,7 +17,7 @@ import { FishPlayer } from "/players";
 import { Rank } from "/ranks";
 import { addToTileHistory } from "/tilelog";
 import { Label } from "/types";
-import { applyEffectMode, crashClient, definitelyRealMemoryCorruption, formatHistoryEntry, formatTime, formatTimeRelative, formatTimeShort, formatTimestamp, getAntiBotInfo, getDuration, logAction, match, serverRestartLoop, syncManual, unblacklist, untilForever, updateBans } from "/utils";
+import { applyEffectMode, clearFires, crashClient, definitelyRealMemoryCorruption, formatHistoryEntry, formatTime, formatTimeRelative, formatTimeShort, formatTimestamp, getAntiBotInfo, getDuration, logAction, match, serverRestartLoop, syncManual, unblacklist, untilForever, updateBans } from "/utils";
 
 export const commands = commandList({
 	warn: {
@@ -964,19 +964,10 @@ ${getAntiBotInfo("client")}`
 		args: [],
 		description: "Clears all the fires.",
 		perm: Perm.admin,
-		handler({output, outputSuccess}){
+		async handler({output, outputSuccess}){
 			output(`Removing fires...`);
-			let totalRemoved = 0;
-			Call.sendMessage("[scarlet][[Fire Department]:[yellow] Fires were reported. Trucks are en-route. Removing all fires shortly.");
-			Timer.schedule(() => {
-				totalRemoved += Groups.fire.size();
-				Groups.fire.each(f => f.remove());
-				Groups.fire.clear();
-			}, 2, 0.1, 40);
-			Timer.schedule(() => {
-				outputSuccess(`Removed ${totalRemoved} fires.`);
-				Call.sendMessage(`[scarlet][[Fire Department]:[yellow] We've extinguished ${totalRemoved} fires.`);
-			}, 6.1);
+			const totalRemoved = await clearFires();
+			outputSuccess(`Removed ${totalRemoved} fires.`);
 		}
 	},
 	search: {

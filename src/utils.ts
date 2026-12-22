@@ -1012,3 +1012,18 @@ export function randomName():string {
 export function formatHistoryEntry(player:FishPlayer, e:PlayerHistoryEntry, shortWidth = false, copy: (text:string) => string = (x => x)){
 	return `${copy(e.by)} [yellow]${e.action} ${player.prefixedName}${shortWidth ? '\n' : ' '}[white]${formatTimeRelative(e.time, false)}`;
 }
+
+export function clearFires(){
+	return new Promise<number>(resolve => {
+		let totalRemoved = 0;
+		Call.sendMessage("[scarlet][[Fire Department]:[yellow] Fires were reported. Trucks are en-route. Removing all fires shortly.");
+		Timer.schedule(() => {
+			totalRemoved += Groups.all.count(g => g instanceof Firec);
+			Groups.all.each<Firec>(f => f instanceof Firec, f => f.remove());
+		}, 0.5, 0.1, 40);
+		Timer.schedule(() => {
+			Call.sendMessage(`[scarlet][[Fire Department]:[yellow] We've extinguished ${totalRemoved} fires.`);
+			resolve(totalRemoved);
+		}, 4.6);
+	});
+}

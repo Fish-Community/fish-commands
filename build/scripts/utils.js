@@ -165,6 +165,7 @@ exports.unblacklist = unblacklist;
 exports.getDuration = getDuration;
 exports.randomName = randomName;
 exports.formatHistoryEntry = formatHistoryEntry;
+exports.clearFires = clearFires;
 var automod_1 = require("/automod");
 var api = __importStar(require("/api"));
 var config_1 = require("/config");
@@ -1237,4 +1238,18 @@ function formatHistoryEntry(player, e, shortWidth, copy) {
     if (shortWidth === void 0) { shortWidth = false; }
     if (copy === void 0) { copy = (function (x) { return x; }); }
     return "".concat(copy(e.by), " [yellow]").concat(e.action, " ").concat(player.prefixedName).concat(shortWidth ? '\n' : ' ', "[white]").concat(formatTimeRelative(e.time, false));
+}
+function clearFires() {
+    return new Promise(function (resolve) {
+        var totalRemoved = 0;
+        Call.sendMessage("[scarlet][[Fire Department]:[yellow] Fires were reported. Trucks are en-route. Removing all fires shortly.");
+        Timer.schedule(function () {
+            totalRemoved += Groups.all.count(function (g) { return g instanceof Firec; });
+            Groups.all.each(function (f) { return f instanceof Firec; }, function (f) { return f.remove(); });
+        }, 0.5, 0.1, 40);
+        Timer.schedule(function () {
+            Call.sendMessage("[scarlet][[Fire Department]:[yellow] We've extinguished ".concat(totalRemoved, " fires."));
+            resolve(totalRemoved);
+        }, 4.6);
+    });
 }

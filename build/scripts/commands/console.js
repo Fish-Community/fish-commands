@@ -918,19 +918,21 @@ exports.commands = (0, commands_1.consoleCommandList)({
         args: [],
         description: "Clears all the fires.",
         handler: function (_a) {
-            var output = _a.output, outputSuccess = _a.outputSuccess;
-            output("Removing fires...");
-            var totalRemoved = 0;
-            Call.sendMessage("[scarlet][[Fire Department]:[yellow] Fires were reported. Trucks are en-route. Removing all fires shortly.");
-            Timer.schedule(function () {
-                totalRemoved += Groups.fire.size();
-                Groups.fire.each(function (f) { return f.remove(); });
-                Groups.fire.clear();
-            }, 2, 0.1, 40);
-            Timer.schedule(function () {
-                outputSuccess("Removed ".concat(totalRemoved, " fires."));
-                Call.sendMessage("[scarlet][[Fire Department]:[yellow] We've extinguished ".concat(totalRemoved, " fires."));
-            }, 6.1);
+            return __awaiter(this, arguments, void 0, function (_b) {
+                var totalRemoved;
+                var output = _b.output, outputSuccess = _b.outputSuccess;
+                return __generator(this, function (_c) {
+                    switch (_c.label) {
+                        case 0:
+                            output("Removing fires...");
+                            return [4 /*yield*/, (0, utils_1.clearFires)()];
+                        case 1:
+                            totalRemoved = _c.sent();
+                            outputSuccess("Removed ".concat(totalRemoved, " fires."));
+                            return [2 /*return*/];
+                    }
+                });
+            });
         }
     },
     status: {

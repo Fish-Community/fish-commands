@@ -14,7 +14,7 @@ import { FishEvents, fishState, ipPattern, ipPortPattern, maxTime, uuidPattern }
 import { FishPlayer } from "/players";
 import { Rank } from "/ranks";
 import { tileHistory } from "/tilelog";
-import { colorNumber, fishCommandsRootDirPath, formatTime, formatTimeRelative, formatTimestampFull, getAntiBotInfo, getIPRange, logAction, serverRestartLoop, unblacklist, updateBans } from "/utils";
+import { clearFires, colorNumber, fishCommandsRootDirPath, formatTime, formatTimeRelative, formatTimestampFull, getAntiBotInfo, getIPRange, logAction, serverRestartLoop, unblacklist, updateBans } from "/utils";
 
 
 export const commands = consoleCommandList({
@@ -608,19 +608,10 @@ Length of tilelog entries: ${Math.round(tileHistory.values().toArray().sum(a => 
 	clearfire: {
 		args: [],
 		description: "Clears all the fires.",
-		handler({output, outputSuccess}){
+		async handler({output, outputSuccess}){
 			output(`Removing fires...`);
-			let totalRemoved = 0;
-			Call.sendMessage("[scarlet][[Fire Department]:[yellow] Fires were reported. Trucks are en-route. Removing all fires shortly.");
-			Timer.schedule(() => {
-				totalRemoved += Groups.fire.size();
-				Groups.fire.each(f => f.remove());
-				Groups.fire.clear();
-			}, 2, 0.1, 40);
-			Timer.schedule(() => {
-				outputSuccess(`Removed ${totalRemoved} fires.`);
-				Call.sendMessage(`[scarlet][[Fire Department]:[yellow] We've extinguished ${totalRemoved} fires.`);
-			}, 6.1);
+			const totalRemoved = await clearFires();
+			outputSuccess(`Removed ${totalRemoved} fires.`);
 		}
 	},
 	status: {

@@ -397,9 +397,9 @@ const Fx: Record<string, Effect>;
 type Effect = any;
 const Align: Record<string, any>;
 const Groups: {
+	all: EntityGroup<unknown>;
 	player: EntityGroup<mindustryPlayer>;
 	unit: EntityGroup<Unit>;
-	fire: EntityGroup<Fire>;
 	build: EntityGroup<Building>;
 	powerGraph: EntityGroup<{graph: PowerGraph}>;
 };
@@ -779,6 +779,7 @@ class EntityGroup<T> {
 	copy(seq:Seq<T>):Seq<T>;
 	each(func:(item:T) => unknown):void;
 	each(predicate:(item:T) => boolean, func:(item:T) => unknown):void;
+	each<S extends T>(predicate:(item:T) => item is S, func:(item:S) => unknown):void;
 	getByID(id:number):T;
 	isEmpty():boolean;
 	size():number;
@@ -861,6 +862,9 @@ enum DcReason {
 	timeout, closed, error
 }
 type Syncc = any;
+class Firec {
+	remove():void;
+}
 /** java.io.File */
 class JavaFile {
 	path: string;
