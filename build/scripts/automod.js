@@ -183,7 +183,7 @@ function checkVotekickAction(fishP, _a, isFirstVote) {
         isFirstVote: isFirstVote,
     });
     exports.lastVKActions.splice.apply(exports.lastVKActions, __spreadArray([0, exports.lastVKActions.length], __read(exports.lastVKActions.filter(function (a) { return Date.now() - a.time < funcs_1.Duration.minutes(10); })), false));
-    if (reason == undefined) {
+    if (reason != undefined) {
         //Should we ban everyone?
         var suspiciousActions = exports.lastVKActions.filter(function (action) {
             return (action.playerSusLevel == 3 || (action.targetSusLevel <= 2 && action.playerSusLevel >= 2) || action.player == fishP) && Date.now() - action.time < 78000;

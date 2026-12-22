@@ -115,7 +115,7 @@ export function checkVotekickAction(fishP:FishPlayer, [target, initiator]:[FishP
 		...lastVKActions.filter(a => Date.now() - a.time < Duration.minutes(10))
 	);
 
-	if(reason == undefined){
+	if(reason != undefined){
 		//Should we ban everyone?
 		const suspiciousActions = lastVKActions.filter(action =>
 			(action.playerSusLevel == 3 || (action.targetSusLevel <= 2 && action.playerSusLevel >= 2) || action.player == fishP) && Date.now() - action.time < 78_000
