@@ -678,6 +678,8 @@ class Seq<T> {
 	each(pred:(item:T) => boolean, func:(item:T) => unknown):void;
 	isEmpty():boolean;
 	any():boolean;
+	pop(): T;
+	insert(index: number, value: T):void;
 	map<R>(mapFunc:(item:T) => R):Seq<R>;
 	sum(summer:(item:T) => number):number;
 	flatMap<R>(mapFunc:(item:T) => Seq<R>):Seq<R>;

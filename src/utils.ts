@@ -1027,3 +1027,10 @@ export function clearFires(){
 		}, 4.6);
 	});
 }
+
+export function registerEventListenerFirst(type: EventType, handler:(e:any) => void){
+	Events.on(type, handler);
+	//Move it to the beginning
+	const eventsSeq = (ArcReflect.get(Events, "events") as ObjectMap<{}, Seq<{}>>).get(type)!;
+	eventsSeq.insert(0, eventsSeq.pop());
+}

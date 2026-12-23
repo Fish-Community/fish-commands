@@ -166,6 +166,7 @@ exports.getDuration = getDuration;
 exports.randomName = randomName;
 exports.formatHistoryEntry = formatHistoryEntry;
 exports.clearFires = clearFires;
+exports.registerEventListenerFirst = registerEventListenerFirst;
 var automod_1 = require("/automod");
 var api = __importStar(require("/api"));
 var config_1 = require("/config");
@@ -1252,4 +1253,10 @@ function clearFires() {
             resolve(totalRemoved);
         }, 4.6);
     });
+}
+function registerEventListenerFirst(type, handler) {
+    Events.on(type, handler);
+    //Move it to the beginning
+    var eventsSeq = ArcReflect.get(Events, "events").get(type);
+    eventsSeq.insert(0, eventsSeq.pop());
 }

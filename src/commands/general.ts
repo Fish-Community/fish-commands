@@ -17,7 +17,7 @@ import { FishPlayer } from "/players";
 import { Rank, RoleFlag } from "/ranks";
 import { getTileHistory } from "/tilelog";
 import { getLanguageFromCache, isLanguageAvailable, Language, languageCache, setPlayerLanguageEntry } from "/translation";
-import { filterMessage, formatTime, formatTimeRelative, getBool, getColor, logAction, matchFilter, nearbyEnemyTile, neutralGameover, skipWaves, teleportPlayer } from "/utils";
+import { filterMessage, formatTime, formatTimeRelative, getBool, getColor, logAction, matchFilter, nearbyEnemyTile, neutralGameover, registerEventListenerFirst, skipWaves, teleportPlayer } from "/utils";
 import { VoteManager } from "/votes";
 
 export const commands = commandList({
@@ -1151,7 +1151,7 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 			resetVotes();
 		}
 
-		Events.on(EventType.GameOverEvent, () => {
+		registerEventListenerFirst(EventType.GameOverEvent, () => {
 			//Only count the vote if it's been ongoing for at least 10 seconds OR has at least 3 votes
 			if(voteEndTime - voteDuration + Duration.seconds(10) < Date.now() || votes.size >= 3)
 				endVote();
