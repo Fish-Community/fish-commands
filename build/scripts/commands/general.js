@@ -1391,7 +1391,13 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             Vars.maps.setNextMapOverride(winner == random ? null : winner);
             resetVotes();
         }
-        Events.on(EventType.GameOverEvent, function () { return resetVotes(true); });
+        Events.on(EventType.GameOverEvent, function () {
+            //Only count the vote if it's been ongoing for at least 10 seconds OR has at least 3 votes
+            if (voteEndTime - voteDuration + funcs_1.Duration.seconds(10) < Date.now() || votes.size >= 3)
+                endVote();
+            else
+                resetVotes(true);
+        });
         Events.on(EventType.ServerLoadEvent, function () { return resetVotes(true); });
         return {
             args: ['map:mapOrRandom'],

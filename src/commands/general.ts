@@ -1151,7 +1151,12 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 			resetVotes();
 		}
 
-		Events.on(EventType.GameOverEvent, () => resetVotes(true));
+		Events.on(EventType.GameOverEvent, () => {
+			//Only count the vote if it's been ongoing for at least 10 seconds OR has at least 3 votes
+			if(voteEndTime - voteDuration + Duration.seconds(10) < Date.now() || votes.size >= 3)
+				endVote();
+			else resetVotes(true);
+		});
 		Events.on(EventType.ServerLoadEvent, () => resetVotes(true));
 
 		return {
