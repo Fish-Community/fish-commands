@@ -70,7 +70,7 @@ var tilelogActions = [
     "destroyed", "killed", "controlled"
 ];
 exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog entry", function (e) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t, _u, _v, _w;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r, _s, _t;
     // eslint-disable-next-line prefer-const
     var tile, uuid, action, type, time = Date.now(), rotation = 0, rotationDirection = false;
     if (e instanceof EventType.BlockBuildBeginEvent) {
@@ -132,13 +132,16 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
     else if (e instanceof EventType.PayloadDropEvent) {
         action = "dropped";
         var controller = e.carrier.controller();
-        uuid = (_u = (_t = (_s = e.carrier.player) === null || _s === void 0 ? void 0 : _s.uuid()) !== null && _t !== void 0 ? _t : (controller instanceof LogicAI && controller.controller ?
-            "".concat(e.carrier.type.name, " controlled by ").concat(controller.controller.block.name, " at ").concat(controller.controller.tileX(), ",").concat(controller.controller.tileY(), " last accessed by ").concat(e.carrier.getControllerName())
-            : null)) !== null && _u !== void 0 ? _u : e.carrier.type.name;
+        if (controller instanceof LogicAI && controller.controller != null)
+            uuid = "".concat(e.carrier.type.name, " controlled by ").concat(controller.controller.block.name, " at ").concat(controller.controller.tileX(), ",").concat(controller.controller.tileY(), " last accessed by ").concat(e.carrier.getControllerName());
+        else if (controller instanceof CommandAI)
+            uuid = "".concat(e.carrier.type.name, " commanded by ").concat(e.carrier.lastCommanded);
+        else
+            uuid = "".concat(e.carrier.type.name, " with unknown controller");
         if (e.build) {
             tile = e.build.tile;
             rotation = e.build.rotation;
-            type = tile.blockID();
+            type = e.build.block.id;
         }
         else if (e.unit) {
             tile = e.unit.tileOn();
@@ -154,12 +157,15 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
         if (e.carrier.isPlayer())
             return; //This event would have been handled by actionfilter
         var controller = e.carrier.controller();
-        if (!(controller instanceof LogicAI && controller.controller != null))
-            return;
-        uuid = "".concat(e.carrier.type.name, " controlled by ").concat(controller.controller.block.name, " at ").concat(controller.controller.tileX(), ",").concat(controller.controller.tileY(), " last accessed by ").concat(e.carrier.getControllerName());
+        if (controller instanceof LogicAI && controller.controller != null)
+            uuid = "".concat(e.carrier.type.name, " controlled by ").concat(controller.controller.block.name, " at ").concat(controller.controller.tileX(), ",").concat(controller.controller.tileY(), " last accessed by ").concat(e.carrier.getControllerName());
+        else if (controller instanceof CommandAI)
+            uuid = "".concat(e.carrier.type.name, " commanded by ").concat(e.carrier.lastCommanded);
+        else
+            uuid = "".concat(e.carrier.type.name, " with unknown controller");
         if (e.build) {
             tile = e.build.tile;
-            type = tile.blockID();
+            type = e.build.block.id;
         }
         else if (e.unit) {
             tile = e.unit.tileOn();
@@ -173,7 +179,7 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
     else if (e instanceof EventType.UnitControlEvent) {
         if (e.unit instanceof Packages.mindustry.gen.BlockUnitUnit) {
             action = "controlled";
-            tile = (_v = e.unit) === null || _v === void 0 ? void 0 : _v.tile().tile;
+            tile = (_s = e.unit) === null || _s === void 0 ? void 0 : _s.tile().tile;
             if (!tile)
                 return;
             type = tile.blockID();
@@ -185,7 +191,7 @@ exports.addToTileHistory = (0, utils_1.logErrors)("Error while saving a tilelog 
     else if (e instanceof Object && "pos" in e && "uuid" in e && "action" in e && "type" in e) {
         var pos = void 0;
         (pos = e.pos, uuid = e.uuid, action = e.action, type = e.type, rotation = e.rotation);
-        tile = (_w = Vars.world.tile(pos.split(",")[0], pos.split(",")[1])) !== null && _w !== void 0 ? _w : (0, funcs_1.crash)("Cannot log ".concat(action, " at ").concat(pos, ": Nonexistent tile"));
+        tile = (_t = Vars.world.tile(pos.split(",")[0], pos.split(",")[1])) !== null && _t !== void 0 ? _t : (0, funcs_1.crash)("Cannot log ".concat(action, " at ").concat(pos, ": Nonexistent tile"));
     }
     else
         return;

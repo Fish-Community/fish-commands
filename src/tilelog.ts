@@ -89,13 +89,15 @@ export const addToTileHistory = logErrors("Error while saving a tilelog entry", 
 	} else if(e instanceof EventType.PayloadDropEvent){
 		action = "dropped";
 		const controller = e.carrier.controller();
-		uuid = e.carrier.player?.uuid() ?? (controller instanceof LogicAI && controller.controller ?
-			`${e.carrier.type.name} controlled by ${controller.controller.block.name} at ${controller.controller.tileX()},${controller.controller.tileY()} last accessed by ${e.carrier.getControllerName()}`
-		: null) ?? e.carrier.type.name;
+		if(controller instanceof LogicAI && controller.controller != null)
+			uuid = `${e.carrier.type.name} controlled by ${controller.controller.block.name} at ${controller.controller.tileX()},${controller.controller.tileY()} last accessed by ${e.carrier.getControllerName()}`;
+		else if(controller instanceof CommandAI)
+			uuid = `${e.carrier.type.name} commanded by ${(e.carrier as Unit).lastCommanded}`;
+		else uuid = `${e.carrier.type.name} with unknown controller`;
 		if(e.build){
 			tile = e.build.tile;
 			rotation = e.build.rotation;
-			type = tile.blockID();
+			type = e.build.block.id;
 		} else if(e.unit){
 			tile = e.unit.tileOn();
 			if(!tile) return;
@@ -105,11 +107,14 @@ export const addToTileHistory = logErrors("Error while saving a tilelog entry", 
 		action = "picked up";
 		if(e.carrier.isPlayer()) return; //This event would have been handled by actionfilter
 		const controller = e.carrier.controller();
-		if(!(controller instanceof LogicAI && controller.controller != null)) return;
-		uuid = `${e.carrier.type.name} controlled by ${controller.controller.block.name} at ${controller.controller.tileX()},${controller.controller.tileY()} last accessed by ${e.carrier.getControllerName()}`;
+		if(controller instanceof LogicAI && controller.controller != null)
+			uuid = `${e.carrier.type.name} controlled by ${controller.controller.block.name} at ${controller.controller.tileX()},${controller.controller.tileY()} last accessed by ${e.carrier.getControllerName()}`;
+		else if(controller instanceof CommandAI)
+			uuid = `${e.carrier.type.name} commanded by ${(e.carrier as Unit).lastCommanded}`;
+		else uuid = `${e.carrier.type.name} with unknown controller`;
 		if(e.build){
 			tile = e.build.tile;
-			type = tile.blockID();
+			type = e.build.block.id;
 		} else if(e.unit){
 			tile = e.unit.tileOn();
 			if(!tile) return;

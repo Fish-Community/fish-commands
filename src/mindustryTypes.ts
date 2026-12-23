@@ -820,6 +820,7 @@ type Unit = {
 	added: boolean;
 	id: number;
 	hitSize: number;
+	lastCommanded: string | null;
 	tileOn():Tile | null;
 	tile?: () => Building;
 	kill():void;
@@ -980,6 +981,10 @@ class MissileUnitType extends UnitType {}
 class LogicAI {
 	controller: Building | null;
 }
+class CommandAI {
+	currentCommand(): UnitCommand;
+}
+class UnitCommand {}
 type MapTags = {
 	name:string;
 	description?:string;
