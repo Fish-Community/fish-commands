@@ -216,7 +216,7 @@ var FishServer = /** @class */ (function () {
     FishServer.hexed = new FishServer("hexed", "51.81.48.124", "6572", ["h", "hx", "hxd", "hpvp", "hxpvp", "hexpvp"]);
     FishServer.minigame = new FishServer("minigame", "51.81.48.124", "6571", ["m", "mg", "mini", "minig", "mgame", "mng", "minigame", "mpvp"]);
     FishServer.testing = new FishServer("testing", "51.81.48.124", "6573", ["test", "testsrv", "t", "testingserver", "testserver"], undefined, "active");
-    FishServer.local = new FishServer("local", "127.0.0.1", "6567", ["l", "lc"], "developer");
+    FishServer.local = new FishServer("local", "127.0.0.1", "6567", ["l", "lc"], "developer", "never");
     return FishServer;
 }());
 exports.FishServer = FishServer;

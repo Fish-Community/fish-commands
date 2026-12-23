@@ -232,7 +232,8 @@ export class FishServer {
 		"local",
 		"127.0.0.1", "6567",
 		["l", "lc"],
-		"developer"
+		"developer",
+		"never"
 	);
 	static byName(input:string):FishServer | null {
 		input = input.toLowerCase();
