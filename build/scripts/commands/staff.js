@@ -839,31 +839,34 @@ exports.commands = (0, commands_1.commandList)({
         }
     },
     killbuildings: {
-        args: ["team:team?"],
+        args: ["team:team?", "type:block?"],
         description: "Kills all buildings (except cores), optionally specifying a team.",
         perm: commands_1.Perm.massKill,
         handler: function (_a) {
             return __awaiter(this, arguments, void 0, function (_b) {
-                var count, count;
-                var team = _b.args.team, sender = _b.sender, outputSuccess = _b.outputSuccess, f = _b.f;
-                return __generator(this, function (_c) {
-                    switch (_c.label) {
+                var filter, count, count;
+                var _c = _b.args, team = _c.team, type = _c.type, sender = _b.sender, outputSuccess = _b.outputSuccess, f = _b.f;
+                return __generator(this, function (_d) {
+                    switch (_d.label) {
                         case 0:
+                            filter = type ? function (b) { return b.block == type; } : function (b) { return !(b.block instanceof CoreBlock); };
                             if (!team) return [3 /*break*/, 2];
-                            return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, "This will kill [scarlet]every building[] on the team ".concat(team.coloredName(), ", except cores."), { confirmText: "[orange]Kill buildings[]" })];
+                            return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, type ? "This will kill [scarlet]every building[] of type ".concat(type.localizedName, " on the team ").concat(team.coloredName())
+                                    : "This will kill [scarlet]every building[] on the team ".concat(team.coloredName(), ", except cores."), { confirmText: "[orange]Kill buildings[]" })];
                         case 1:
-                            _c.sent();
-                            count = team.data().buildings.size;
-                            team.data().buildings.select(function (b) { return !(b.block instanceof CoreBlock); }).each(function (b) { return b.tile.remove(); });
+                            _d.sent();
+                            count = team.data().buildings.count(filter);
+                            team.data().buildings.select(filter).each(function (b) { return b.tile.remove(); });
                             outputSuccess(f(templateObject_41 || (templateObject_41 = __makeTemplateObject(["Killed ", " buildings on ", "."], ["Killed ", " buildings on ", "."])), count, team));
                             return [3 /*break*/, 4];
-                        case 2: return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, "This will kill [scarlet]every building[] except cores.", { confirmText: "[orange]Kill buildings[]" })];
+                        case 2: return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, type ? "This will kill [scarlet]every building[] of type ".concat(type.localizedName)
+                                : "This will kill [scarlet]every building[] except cores.", { confirmText: "[orange]Kill buildings[]" })];
                         case 3:
-                            _c.sent();
-                            count = Groups.build.size();
-                            Groups.build.copy().each(function (b) { return !(b.block instanceof CoreBlock); }, function (b) { return b.tile.remove(); });
+                            _d.sent();
+                            count = Groups.build.count(filter);
+                            Groups.build.copy().each(filter, function (b) { return b.tile.remove(); });
                             outputSuccess(f(templateObject_42 || (templateObject_42 = __makeTemplateObject(["Killed ", " buildings."], ["Killed ", " buildings."])), count));
-                            _c.label = 4;
+                            _d.label = 4;
                         case 4: return [2 /*return*/];
                     }
                 });

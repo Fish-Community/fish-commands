@@ -561,25 +561,28 @@ export const commands = commandList({
 		}
 	},
 	killbuildings: {
-		args: ["team:team?"],
+		args: ["team:team?", "type:block?"],
 		description: "Kills all buildings (except cores), optionally specifying a team.",
 		perm: Perm.massKill,
-		async handler({args:{team}, sender, outputSuccess, f}){
+		async handler({args:{team, type}, sender, outputSuccess, f}){
+			const filter: (b:Building) => boolean = type ? b => b.block == type : b => !(b.block instanceof CoreBlock);
 			if(team){
 				await Menu.confirmDangerous(sender,
-					`This will kill [scarlet]every building[] on the team ${team.coloredName()}, except cores.`,
+					type ? `This will kill [scarlet]every building[] of type ${type.localizedName} on the team ${team.coloredName()}`
+					: `This will kill [scarlet]every building[] on the team ${team.coloredName()}, except cores.`,
 					{ confirmText: "[orange]Kill buildings[]" },
 				);
-				const count = team.data().buildings.size;
-				team.data().buildings.select(b => !(b.block instanceof CoreBlock)).each(b => b.tile.remove());
+				const count = team.data().buildings.count(filter);
+				team.data().buildings.select(filter).each(b => b.tile.remove());
 				outputSuccess(f`Killed ${count} buildings on ${team}.`);
 			} else {
 				await Menu.confirmDangerous(sender,
-					`This will kill [scarlet]every building[] except cores.`,
+					type ? `This will kill [scarlet]every building[] of type ${type.localizedName}`
+					: `This will kill [scarlet]every building[] except cores.`,
 					{ confirmText: "[orange]Kill buildings[]" },
 				);
-				const count = Groups.build.size();
-				Groups.build.copy().each(b => !(b.block instanceof CoreBlock), b => b.tile.remove());
+				const count = Groups.build.count(filter);
+				Groups.build.copy().each(filter, b => b.tile.remove());
 				outputSuccess(f`Killed ${count} buildings.`);
 			}
 		}
