@@ -606,15 +606,16 @@ export const commands = commandList({
 			else duration ??= 0;
 			
 			if(duration == 0){
+				if(target.blockedFromPossessingUnitsUntil < Date.now()) fail(f`Player ${target} is not blocked from possessing units.`);
 				target.blockedFromPossessingUnitsUntil = 0;
 				target.sendMessage(`You are allowed to control units again.`);
-				outputSuccess(f`Restored ${target}'s ability to control units.`);
+				outputSuccess(f`Restored ${target}'s ability to possessing units.`);
 				logAction("restored unit possession for", sender, target);
 			} else {
 				target.forceRespawn();
 				target.blockedFromPossessingUnitsUntil = Date.now() + duration;
 				target.sendMessage(`You have been blocked from controlling units for ${formatTime(duration)}.`);
-				outputSuccess(f`Blocked ${target} from controlling units for ${formatTime(duration)}.`);
+				FishPlayer.messageAllWithPerm("mod", `[orange]Player ${target.prefixedName}[orange] has been blocked from possessing units for ${formatTime(duration)}.`);
 				logAction("revoked unit possession for", sender, target, undefined, duration);
 			}
 		}
@@ -629,6 +630,7 @@ export const commands = commandList({
 			else duration ??= 0;
 
 			if(duration == 0){
+				if(target.blockedFromCommandingUnitsUntil < Date.now()) fail(f`Player ${target} is not blocked from commanding units.`);
 				target.blockedFromCommandingUnitsUntil = 0;
 				target.sendMessage(`You are allowed to command units again.`);
 				outputSuccess(f`Restored ${target}'s ability to command units.`);
@@ -636,7 +638,7 @@ export const commands = commandList({
 			} else {
 				target.blockedFromCommandingUnitsUntil = Date.now() + duration;
 				target.sendMessage(`You have been blocked from commanding units for ${formatTime(duration)}.`);
-				outputSuccess(f`Blocked ${target} from commanding units for ${formatTime(duration)}.`);
+				FishPlayer.messageAllWithPerm("mod", `[orange]Player ${target.prefixedName}[orange] has been blocked from commanding units for ${formatTime(duration)}.`);
 				logAction("revoked command mode for", sender, target, undefined, duration);
 			}
 		}
