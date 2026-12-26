@@ -47,9 +47,10 @@ var Rank = /** @class */ (function () {
     });
     Rank.trusted = new Rank("trusted", 2, "Trusted players who have gained the trust of a mod or admin.", "[black]<[#E67E22]\uE813[]>[]", "&y[T]&fr", "[#E67E22]");
     Rank.mod = new Rank("mod", 3, "Moderators who can mute, stop, and kick players.", "[black]<[#6FFC7C]\uE817[]>[]", "&lg[M]&fr", "[#6FFC7C]");
-    Rank.admin = new Rank("admin", 4, "Administrators with the power to ban players.", "[black]<[cyan]\uE82C[]>[]", "&lr[A]&fr", "[cyan]");
-    Rank.manager = new Rank("manager", 10, "Managers have file and console access.", "[black]<[scarlet]\uE88E[]>[]", "&c[E]&fr", "[scarlet]");
-    Rank.pi = new Rank("pi", 11, "3.14159265358979323846264338327950288419716 (manager)", "[black]<[#FF8000]\u03C0[]>[]", "&b[+]&fr", "[blue]"); //i want pi rank
+    Rank.admin = new Rank("admin", 4, "Administrators with the power to ban players and influence the game.", "[black]<[cyan]\uE82C[]>[]", "&lr[A]&fr", "[cyan]");
+    Rank.console = new Rank("console", 5, "Administrators with access to the console and unlimited power ingame.", "[black]<[#F4D930]\uF120[]>[]", "&lr[C]&fr", "[#F4D930]");
+    Rank.manager = new Rank("manager", 10, "Managers oversee all other staff.", "[black]<[scarlet]\uE88E[]>[]", "&c[E]&fr", "[scarlet]");
+    Rank.pi = new Rank("pi", 11, "3.14159265358979323846264338327950288419716 (same as manager)", "[black]<[#FF8000]\u03C0[]>[]", "&b[+]&fr", "[blue]"); //i want pi rank
     Rank.fish = new Rank("fish", 999, "Owner.", "[blue]>|||>[] ", "&b[F]&fr", "[blue]");
     Rank.search = (0, funcs_1.searchFixed)(Object.values(Rank.ranks), [
         function (r, str) { return r.name == str.toLowerCase(); },
