@@ -1312,7 +1312,7 @@ Win rate: ${stats.gamesWon / stats.gamesFinished}`
 
 	gamemode: {
 		args: ["mode:string"],
-		perm: Perm.manager.exceptModes({
+		perm: Perm.console.exceptModes({
 			testsrv: Perm.play,
 		}),
 		description: "Sets the gamemode.",

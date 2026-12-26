@@ -64,6 +64,7 @@ var Perm = /** @class */ (function () {
     Perm.trusted = Perm.fromRank(ranks_1.Rank.trusted);
     Perm.mod = Perm.fromRank(ranks_1.Rank.mod);
     Perm.admin = Perm.fromRank(ranks_1.Rank.admin);
+    Perm.console = Perm.fromRank(ranks_1.Rank.console);
     Perm.manager = Perm.fromRank(ranks_1.Rank.manager);
     Perm.member = new Perm("member", function (fishP) { return fishP.hasFlag("member"); }, "member", "[pink]", "You must have a ".concat(config_1.FColor.member(templateObject_1 || (templateObject_1 = __makeTemplateObject(["Fish"], ["Fish"]))), " ").concat(config_1.FColor.member(templateObject_2 || (templateObject_2 = __makeTemplateObject(["Membership"], ["Membership"]))), " to use this command. Get a Fish Membership at[sky] ").concat(config_1.text.membershipURL, " []"));
     Perm.chat = new Perm("chat", function (fishP) { return (!fishP.muted() && !fishP.autoflagged) || fishP.ranksAtLeast("mod"); }, "player");
@@ -102,7 +103,7 @@ var Perm = /** @class */ (function () {
     });
     Perm.usidCheck = new Perm("usidCheck", "trusted");
     Perm.runJS = new Perm("runJS", "manager");
-    Perm.massUnblacklist = new Perm("massUnblacklist", "manager");
+    Perm.massUnblacklist = new Perm("massUnblacklist", "console");
     Perm.bypassNameCheck = new Perm("bypassNameCheck", "fish");
     Perm.hardcore = new Perm("hardcore", "trusted");
     Perm.massKill = new Perm("massKill", "admin").exceptModes({
@@ -119,6 +120,7 @@ function rankToCategory(check) {
         admin: "admin",
         fish: "manager",
         manager: "manager",
+        console: "admin",
         mod: "mod",
         pi: "manager",
         player: "player",

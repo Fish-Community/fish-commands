@@ -1566,7 +1566,7 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
         }
     }, gamemode: {
         args: ["mode:string"],
-        perm: commands_1.Perm.manager.exceptModes({
+        perm: commands_1.Perm.console.exceptModes({
             testsrv: commands_1.Perm.play,
         }),
         description: "Sets the gamemode.",

@@ -399,7 +399,7 @@ export const tips = {
 		`Want to send the phrase [white]"/command"[] in chat? Type [white]"./command"[] and the [white].[] will be removed.`,
 		`All commands with a player as an argument support using a menu to specify the player. Just run the command leaving the argument blank (using two spaces if necessary), and a menu will show up.`,
 		`Players with a ${Rank.trusted.prefix} in front of their name aren't staff members, but they do have extra powers.`,
-		`Staff members will have the following prefixes in front of their name: ${Rank.manager.prefix}, ${Rank.admin.prefix}, ${Rank.mod.prefix}`,
+		`Staff members will have the following prefixes in front of their name: ${Rank.manager.prefix}, ${Rank.console.prefix}, ${Rank.admin.prefix}, ${Rank.mod.prefix}`,
 		`Wave cooldown too long? Skip the wait with [white]/vnw[]`,
 		`You can tell new players not to break power voids with [white]/void[]`,
 		`You can add [pink]color[] to things with color tags! Try typing "[[${["pink", "green", "cyan", "acid", "royal", "coral"][Math.floor(Math.random() * 6)]}]Hello" in chat, and see what happens!`

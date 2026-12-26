@@ -21,6 +21,7 @@ export class Perm {
 	static trusted = Perm.fromRank(Rank.trusted);
 	static mod = Perm.fromRank(Rank.mod);
 	static admin = Perm.fromRank(Rank.admin);
+	static console = Perm.fromRank(Rank.console);
 	static manager = Perm.fromRank(Rank.manager);
 	static member = new Perm("member", fishP => fishP.hasFlag("member"), "member", "[pink]", `You must have a ${FColor.member`Fish`} ${/* this is necessary to bypass the foos adblock */ FColor.member`Membership`} to use this command. Get a Fish Membership at[sky] ${text.membershipURL} []`);
 	static chat = new Perm("chat", fishP => (!fishP.muted() && !fishP.autoflagged) || fishP.ranksAtLeast("mod"), "player");
@@ -62,7 +63,7 @@ export class Perm {
 	});
 	static usidCheck = new Perm("usidCheck", "trusted");
 	static runJS = new Perm("runJS", "manager");
-	static massUnblacklist = new Perm("massUnblacklist", "manager");
+	static massUnblacklist = new Perm("massUnblacklist", "console");
 	static bypassNameCheck = new Perm("bypassNameCheck", "fish");
 	static hardcore = new Perm("hardcore", "trusted");
 	static massKill = new Perm("massKill", "admin").exceptModes({
@@ -122,6 +123,7 @@ function rankToCategory(check:RankName):PermCategory {
 		admin: "admin",
 		fish: "manager",
 		manager: "manager",
+		console: "admin",
 		mod: "mod",
 		pi: "manager",
 		player: "player",
