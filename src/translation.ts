@@ -102,7 +102,7 @@ function getFormatted(sender:FishPlayer<true>, message:string, receiver:FishPlay
 		receiver.hasPerm("seeOverrideNames") ? (sender.overrideName ?? sender.prefixedName) :
 		receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
 		sender.prefixedName;
-	return `[coral][[${sender.player.color.toString().toUpperCase() + name}[coral]]:[white] ${message}`;
+	return `[coral][[[#${sender.player.color.toString().toUpperCase()}]${name}[coral]]:[white] ${message}`;
 }
 
 function sendCachedTranslations(sender:FishPlayer<true>, message:string, cleanedMessage:string, languagesToFetch:string[]){
