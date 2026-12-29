@@ -55,7 +55,7 @@ export async function handleMessage(sender: Player, message: string) {
 	//return to sender immediately, they don't need to see their own translation
 	
 	const cleanedMessage = Strings.stripGlyphs(Strings.stripColors(removeFoosChars(message)));
-	const formatted = Vars.netServer.chatFormatter.format(sender, message);
+	const fishSender = FishPlayer.get(sender) as FishPlayer<true>;
 
 	if(languageCache.isEmpty()){
 		if(Date.now() - lastFailure > 60_000){
@@ -66,10 +66,10 @@ export async function handleMessage(sender: Player, message: string) {
 				lastFailure = Date.now();
 			}
 		}
-		sendNoTranslations(sender, message, formatted, null);
+		sendNoTranslations(fishSender, message, null);
 		return;
 	} else if(cleanedMessage.trim().length == 0){
-		sendNoTranslations(sender, message, formatted, null);
+		sendNoTranslations(fishSender, message, null);
 		return;
 	}
 
@@ -82,49 +82,60 @@ export async function handleMessage(sender: Player, message: string) {
 			languagesToFetch.push(lang);
 		}
 	});
-	sendCachedTranslations(sender, message, cleanedMessage, formatted, languagesToFetch);
-	sendNoTranslations(sender, message, formatted, disabledLanguages);
+	sendCachedTranslations(fishSender, message, cleanedMessage, languagesToFetch);
+	sendNoTranslations(fishSender, message, disabledLanguages);
 	if(languagesToFetch.length){
 		try {
 			const result = await requestTranslate(cleanedMessage, languagesToFetch);
-			sendTranslatedMessages(sender, cleanedMessage, message, formatted, result);
+			sendTranslatedMessages(fishSender, cleanedMessage, message, result);
 			for(const [lang, msg] of Object.entries(result)){
 				translationCache.put(`${lang}\n${cleanedMessage}`, msg);
 			}
 		} catch {
-			sendNoTranslations(sender, message, formatted, languagesToFetch);
+			sendNoTranslations(fishSender, message, languagesToFetch);
 		}
 	}
 }
 
-function sendCachedTranslations(sender:Player, message:string, cleanedMessage:string, formatted:string, languagesToFetch:string[]){
+function getFormatted(sender:FishPlayer<true>, message:string, receiver:FishPlayer){
+	const name =
+		receiver.hasPerm("seeOverrideNames") ? (sender.overrideName ?? sender.prefixedName) :
+		receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
+		sender.prefixedName;
+	return `[coral][[${sender.player.color.toString().toUpperCase() + name}[coral]]:[white] ${message}`;
+}
+
+function sendCachedTranslations(sender:FishPlayer<true>, message:string, cleanedMessage:string, languagesToFetch:string[]){
 	FishPlayer.forEachPlayer(p => {
-		if(p.player != sender && !languagesToFetch.includes(p.language)){
+		if(p != sender && !languagesToFetch.includes(p.language)){
 			//Not added to the fetch list, this means it must be cached
 			const cachedTranslation = translationCache.get(`${p.language}\n${cleanedMessage}`);
 			if(cachedTranslation != null){
-				Call.sendMessage(p.con(), formatted, message, sender);
+				const formatted = getFormatted(sender, message, p);
+				Call.sendMessage(p.con(), formatted, message, sender.player);
 				sendTranslatedMessage(cleanedMessage, cachedTranslation, p.player);
 			}
 		}
 	});
 }
 
-function sendNoTranslations(sender:Player, message:string, formatted:string, languagesToFetch:string[] | null){
+function sendNoTranslations(sender:FishPlayer<true>, message:string, languagesToFetch:string[] | null){
 	FishPlayer.forEachPlayer(p => {
-		if(p.player != sender && (languagesToFetch == null || languagesToFetch.includes(p.language))){
+		if(p != sender && (languagesToFetch == null || languagesToFetch.includes(p.language))){
 			//Wanted to fetch the translation but that failed
 			//Just send the untranslated message
-			Call.sendMessage(p.con(), formatted, message, sender);
+			const formatted = getFormatted(sender, message, p);
+			Call.sendMessage(p.con(), formatted, message, sender.player);
 		}
 	});
 }
 
-function sendTranslatedMessages(sender:Player, cleanedMessage:string, message:string, formatted:string, translated:Record<string, string>){
+function sendTranslatedMessages(sender:FishPlayer<true>, cleanedMessage:string, message:string, translated:Record<string, string>){
 	FishPlayer.forEachPlayer(p => {
 		const translatedMessage = translated[p.language];
-		if(p.player != sender && translated[p.language]){
-			Call.sendMessage(p.con(), formatted, message, sender);
+		if(p != sender && translated[p.language]){
+			const formatted = getFormatted(sender, message, p);
+			Call.sendMessage(p.con(), formatted, message, sender.player);
 			sendTranslatedMessage(cleanedMessage, translatedMessage, p.player);
 		}
 	});

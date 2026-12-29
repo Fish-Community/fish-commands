@@ -30,6 +30,7 @@ const Call: {
 	labelReliable(message:string | null, id:number, duration:number, worldx:number, worldy:number, flags:number):void;
 	labelReliable(message:string | null, id:number, duration:number, worldx:number, worldy:number):void;
 	labelReliable(message:string | null, duration:number, worldx:number, worldy:number):void;
+	sendMessage(con:NetConnection, message:string, unformatted:string, sender:Player | null):void;
 	[index: string]: any;
 };
 const Log: {
@@ -46,7 +47,10 @@ const Log: {
 		err: LogLevel;
 		none: LogLevel;
 	};
+	formatter: Log_DefaultLogFormatter;
+	DefaultLogFormatter: typeof Log_DefaultLogFormatter;
 };
+class Log_DefaultLogFormatter {}
 type LogLevel = { readonly _brand: unique symbol };
 type LogLevelName = Exclude<keyof (typeof Log)["LogLevel"], "none">;
 const Strings: {
@@ -424,6 +428,7 @@ class Player {
 	pingY: number;
 	pingTime: number;
 	pingText: string | null;
+	color: Color;
 	ip():string;
 	kick(kickReason?:KickReason | string, duration?:number):void;
 	uuid():string;

@@ -91,7 +91,7 @@ function runServer(){
 	console.log("Starting fish-commands Mindustry development server...");
 	const memory = "1200M";
 	try {
-		execSync(`java -Xmx${memory} -Xms${memory} -jar "server-release.jar"`, {
+		execSync(`java25 -Xmx${memory} -Xms${memory} -jar "server-release.jar"`, {
 			stdio: "inherit",
 			cwd: path.join(fcRootDirectory, "dev-server")
 		});

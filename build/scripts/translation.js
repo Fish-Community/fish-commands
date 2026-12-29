@@ -132,14 +132,14 @@ Events.on(EventType.ServerLoadEvent, function () {
 var disabledLanguages = ["off", "none", "auto"];
 function handleMessage(sender, message) {
     return __awaiter(this, void 0, void 0, function () {
-        var cleanedMessage, formatted, err_2, languagesToFetch, result, _a, _b, _c, lang, msg, _d;
+        var cleanedMessage, fishSender, err_2, languagesToFetch, result, _a, _b, _c, lang, msg, _d;
         var e_1, _e;
         return __generator(this, function (_f) {
             switch (_f.label) {
                 case 0:
                     Call.sendMessage(sender.con, Vars.netServer.chatFormatter.format(sender, message), message, sender);
                     cleanedMessage = Strings.stripGlyphs(Strings.stripColors((0, utils_1.removeFoosChars)(message)));
-                    formatted = Vars.netServer.chatFormatter.format(sender, message);
+                    fishSender = players_1.FishPlayer.get(sender);
                     if (!exports.languageCache.isEmpty()) return [3 /*break*/, 5];
                     if (!(Date.now() - lastFailure > 60000)) return [3 /*break*/, 4];
                     _f.label = 1;
@@ -155,11 +155,11 @@ function handleMessage(sender, message) {
                     lastFailure = Date.now();
                     return [3 /*break*/, 4];
                 case 4:
-                    sendNoTranslations(sender, message, formatted, null);
+                    sendNoTranslations(fishSender, message, null);
                     return [2 /*return*/];
                 case 5:
                     if (cleanedMessage.trim().length == 0) {
-                        sendNoTranslations(sender, message, formatted, null);
+                        sendNoTranslations(fishSender, message, null);
                         return [2 /*return*/];
                     }
                     _f.label = 6;
@@ -172,8 +172,8 @@ function handleMessage(sender, message) {
                             languagesToFetch.push(lang);
                         }
                     });
-                    sendCachedTranslations(sender, message, cleanedMessage, formatted, languagesToFetch);
-                    sendNoTranslations(sender, message, formatted, disabledLanguages);
+                    sendCachedTranslations(fishSender, message, cleanedMessage, languagesToFetch);
+                    sendNoTranslations(fishSender, message, disabledLanguages);
                     if (!languagesToFetch.length) return [3 /*break*/, 10];
                     _f.label = 7;
                 case 7:
@@ -181,7 +181,7 @@ function handleMessage(sender, message) {
                     return [4 /*yield*/, requestTranslate(cleanedMessage, languagesToFetch)];
                 case 8:
                     result = _f.sent();
-                    sendTranslatedMessages(sender, cleanedMessage, message, formatted, result);
+                    sendTranslatedMessages(fishSender, cleanedMessage, message, result);
                     try {
                         for (_a = __values(Object.entries(result)), _b = _a.next(); !_b.done; _b = _a.next()) {
                             _c = __read(_b.value, 2), lang = _c[0], msg = _c[1];
@@ -198,39 +198,49 @@ function handleMessage(sender, message) {
                     return [3 /*break*/, 10];
                 case 9:
                     _d = _f.sent();
-                    sendNoTranslations(sender, message, formatted, languagesToFetch);
+                    sendNoTranslations(fishSender, message, languagesToFetch);
                     return [3 /*break*/, 10];
                 case 10: return [2 /*return*/];
             }
         });
     });
 }
-function sendCachedTranslations(sender, message, cleanedMessage, formatted, languagesToFetch) {
+function getFormatted(sender, message, receiver) {
+    var _a;
+    var name = receiver.hasPerm("seeOverrideNames") ? ((_a = sender.overrideName) !== null && _a !== void 0 ? _a : sender.prefixedName) :
+        receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
+            sender.prefixedName;
+    return "[coral][[".concat(sender.player.color.toString().toUpperCase() + name, "[coral]]:[white] ").concat(message);
+}
+function sendCachedTranslations(sender, message, cleanedMessage, languagesToFetch) {
     players_1.FishPlayer.forEachPlayer(function (p) {
-        if (p.player != sender && !languagesToFetch.includes(p.language)) {
+        if (p != sender && !languagesToFetch.includes(p.language)) {
             //Not added to the fetch list, this means it must be cached
             var cachedTranslation = exports.translationCache.get("".concat(p.language, "\n").concat(cleanedMessage));
             if (cachedTranslation != null) {
-                Call.sendMessage(p.con(), formatted, message, sender);
+                var formatted = getFormatted(sender, message, p);
+                Call.sendMessage(p.con(), formatted, message, sender.player);
                 sendTranslatedMessage(cleanedMessage, cachedTranslation, p.player);
             }
         }
     });
 }
-function sendNoTranslations(sender, message, formatted, languagesToFetch) {
+function sendNoTranslations(sender, message, languagesToFetch) {
     players_1.FishPlayer.forEachPlayer(function (p) {
-        if (p.player != sender && (languagesToFetch == null || languagesToFetch.includes(p.language))) {
+        if (p != sender && (languagesToFetch == null || languagesToFetch.includes(p.language))) {
             //Wanted to fetch the translation but that failed
             //Just send the untranslated message
-            Call.sendMessage(p.con(), formatted, message, sender);
+            var formatted = getFormatted(sender, message, p);
+            Call.sendMessage(p.con(), formatted, message, sender.player);
         }
     });
 }
-function sendTranslatedMessages(sender, cleanedMessage, message, formatted, translated) {
+function sendTranslatedMessages(sender, cleanedMessage, message, translated) {
     players_1.FishPlayer.forEachPlayer(function (p) {
         var translatedMessage = translated[p.language];
-        if (p.player != sender && translated[p.language]) {
-            Call.sendMessage(p.con(), formatted, message, sender);
+        if (p != sender && translated[p.language]) {
+            var formatted = getFormatted(sender, message, p);
+            Call.sendMessage(p.con(), formatted, message, sender.player);
             sendTranslatedMessage(cleanedMessage, translatedMessage, p.player);
         }
     });
