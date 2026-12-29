@@ -380,7 +380,7 @@ export function isMapValidForGamemode(map:MMap):boolean {
 	}
 }
 
-export const getMap = searchFixed(() => Vars.maps.all().select(isMapValidForGamemode).toArray(), [
+export const getMap = searchFixed(() => Vars.maps.all().select(m => isMapValidForGamemode(m) && m.file.exists()).toArray(), [
 	(m, name) => m.name().replace(/ /g, "_") === name, //exact match with spaces replaced
 	(m, name) => m.name().replace(/ /g, "_").toLowerCase() === name.toLowerCase(), //exact match with spaces replaced ignoring case
 	(m, name) => m.plainName().replace(/ /g, "_").toLowerCase() === name.toLowerCase(), //exact match with spaces replaced ignoring case and colors

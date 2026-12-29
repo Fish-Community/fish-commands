@@ -575,7 +575,7 @@ function isMapValidForGamemode(map) {
         default: return false; //unreachable
     }
 }
-exports.getMap = (0, funcs_1.searchFixed)(function () { return Vars.maps.all().select(isMapValidForGamemode).toArray(); }, [
+exports.getMap = (0, funcs_1.searchFixed)(function () { return Vars.maps.all().select(function (m) { return isMapValidForGamemode(m) && m.file.exists(); }).toArray(); }, [
     function (m, name) { return m.name().replace(/ /g, "_") === name; }, //exact match with spaces replaced
     function (m, name) { return m.name().replace(/ /g, "_").toLowerCase() === name.toLowerCase(); }, //exact match with spaces replaced ignoring case
     function (m, name) { return m.plainName().replace(/ /g, "_").toLowerCase() === name.toLowerCase(); }, //exact match with spaces replaced ignoring case and colors
