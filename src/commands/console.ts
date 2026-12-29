@@ -227,7 +227,7 @@ export const commands = consoleCommandList({
 				} else {
 					admins.banPlayerID(args.target);
 					if(info){
-						admins.banPlayerIP(info.lastIP);
+						admins.bannedIPs.add(info.lastIP);
 						api.ban({uuid: args.target, ip: info.lastIP});
 						output(`&lrUUID &c"${args.target}" &lrwas banned. IP &c"${info.lastIP}"&lr was banned. Ban was synced to other servers.`);
 					} else {
@@ -252,6 +252,7 @@ export const commands = consoleCommandList({
 					output(`&lrIP &c"${ip}"&lr was banned. UUID &c"${uuid}"&lr was banned. Ban was synced to other servers.`);
 				}
 			}
+			Automod.setAutoflagTime(Duration.minutes(35));
 
 			updateBans(player => `[scarlet]Player [yellow]${player.name}[scarlet] has been whacked.`);
 		}

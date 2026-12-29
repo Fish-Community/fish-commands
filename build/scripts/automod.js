@@ -355,12 +355,19 @@ exports.Automod = {
      * and the IP gets banned.
      */
     punishedIPs: [],
+    autoflagTime: 0,
     updatePunishedIPs: function () {
         for (var i = 0; i < this.punishedIPs.length; i++) {
             if (this.punishedIPs[i][2] < Date.now()) {
                 this.punishedIPs.splice(i, 1);
             }
         }
+    },
+    addPunishedIP: function (ip, uuid, duration) {
+        exports.Automod.punishedIPs.push([ip, uuid, Date.now() + duration]);
+    },
+    setAutoflagTime: function (duration) {
+        exports.Automod.autoflagTime = Math.max(exports.Automod.autoflagTime, Date.now() + duration);
     },
     checkAntiEvasion: function (fishP) {
         var e_4, _a;
@@ -390,7 +397,7 @@ exports.Automod = {
         return true;
     },
     shouldAutoflag: function () {
-        return this.punishedIPs.length > 0;
+        return this.punishedIPs.length > 0 || this.autoflagTime > Date.now();
     },
     removePunishedIP: function (target) {
         var ipIndex;

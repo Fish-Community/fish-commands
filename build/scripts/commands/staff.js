@@ -707,9 +707,10 @@ exports.commands = (0, commands_1.commandList)({
                         case 1:
                             _c.sent();
                             admins.banPlayerID(uuid);
+                            automod_1.Automod.setAutoflagTime(funcs_1.Duration.minutes(35));
                             if (data) {
                                 ip = data.lastIP;
-                                admins.banPlayerIP(ip);
+                                admins.bannedIPs.add(ip);
                                 api.ban({ ip: ip, uuid: uuid });
                                 Log.info("".concat(uuid, "/").concat(ip, " was banned."));
                                 (0, utils_1.logAction)("banned", sender, data);
@@ -731,6 +732,7 @@ exports.commands = (0, commands_1.commandList)({
                         case 3:
                             _c.sent();
                             api.ban({ ip: ip });
+                            automod_1.Automod.setAutoflagTime(funcs_1.Duration.minutes(35));
                             info = admins.findByIP(ip);
                             if (info)
                                 (0, utils_1.logAction)("banned", sender, info);
@@ -756,6 +758,7 @@ exports.commands = (0, commands_1.commandList)({
                             return [4 /*yield*/, menus_1.Menu.confirmDangerous(sender, "Are you sure you want to ban ".concat(option.name, "?"))];
                         case 6:
                             _c.sent();
+                            automod_1.Automod.setAutoflagTime(funcs_1.Duration.minutes(35));
                             admins.bannedIPs.add(option.ip());
                             admins.banPlayerID(option.uuid());
                             api.ban({ ip: option.ip(), uuid: option.uuid() });

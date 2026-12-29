@@ -456,7 +456,7 @@ exports.commands = (0, commands_1.consoleCommandList)({
                 else {
                     admins.banPlayerID(args.target);
                     if (info) {
-                        admins.banPlayerIP(info.lastIP);
+                        admins.bannedIPs.add(info.lastIP);
                         api.ban({ uuid: args.target, ip: info.lastIP });
                         output("&lrUUID &c\"".concat(args.target, "\" &lrwas banned. IP &c\"").concat(info.lastIP, "\"&lr was banned. Ban was synced to other servers."));
                     }
@@ -486,6 +486,7 @@ exports.commands = (0, commands_1.consoleCommandList)({
                     output("&lrIP &c\"".concat(ip, "\"&lr was banned. UUID &c\"").concat(uuid, "\"&lr was banned. Ban was synced to other servers."));
                 }
             }
+            automod_1.Automod.setAutoflagTime(funcs_1.Duration.minutes(35));
             (0, utils_1.updateBans)(function (player) { return "[scarlet]Player [yellow]".concat(player.name, "[scarlet] has been whacked."); });
         }
     },

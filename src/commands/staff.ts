@@ -4,7 +4,7 @@ This file contains the in-game chat commands that can be run by trusted staff.
 */
 
 import * as api from "/api";
-import { Antibot } from "/automod";
+import { Antibot, Automod } from "/automod";
 import { Gamemode, Mode, rules, stopAntiEvadeTime } from "/config";
 import { updateMaps } from "/files";
 import * as fjsContext from "/fjsContext";
@@ -449,9 +449,10 @@ export const commands = commandList({
 				const name = data ? `${escapeStringColorsClient(data.lastName)} (${uuid}/${data.lastIP})` : uuid;
 				await Menu.confirmDangerous(sender, `Are you sure you want to ban ${name}?`);
 				admins.banPlayerID(uuid);
+				Automod.setAutoflagTime(Duration.minutes(35));
 				if(data){
 					const ip = data.lastIP;
-					admins.banPlayerIP(ip);
+					admins.bannedIPs.add(ip);
 					api.ban({ip, uuid});
 					Log.info(`${uuid}/${ip} was banned.`);
 					logAction("banned", sender, data);
@@ -471,6 +472,7 @@ export const commands = commandList({
 				await Menu.confirmDangerous(sender, `Are you sure you want to ban IP ${ip}?`);
 
 				api.ban({ip});
+				Automod.setAutoflagTime(Duration.minutes(35));
 				const info = admins.findByIP(ip);
 				if(info) logAction("banned", sender, info);
 				else logAction(`banned ${ip}`, sender);
@@ -492,6 +494,7 @@ export const commands = commandList({
 			});
 			if(option.admin) fail(`Cannot ban an admin.`);
 			await Menu.confirmDangerous(sender, `Are you sure you want to ban ${option.name}?`);
+			Automod.setAutoflagTime(Duration.minutes(35));
 			admins.bannedIPs.add(option.ip());
 			admins.banPlayerID(option.uuid());
 			api.ban({ip: option.ip(), uuid: option.uuid()});

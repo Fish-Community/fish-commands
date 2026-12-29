@@ -1341,7 +1341,7 @@ We apologize for the inconvenience.`
 		Groups.player.each(p => p.uuid() == this.uuid, p => p.kick(reason, duration));
 	}
 	setPunishedIP(duration:number){
-		Automod.punishedIPs.push([this.ip(), this.uuid, Date.now() + duration]);
+		Automod.addPunishedIP(this.ip(), this.uuid, duration);
 	}
 	setJokeName(name:string){
 		this.jokeName = name.trim();

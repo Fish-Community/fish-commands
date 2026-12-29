@@ -255,12 +255,19 @@ export const Automod = {
 	 * and the IP gets banned.
 	 */
 	punishedIPs: [] as Array<[ip:string, uuid:string, expiryTime:number]>,
+	autoflagTime: 0,
 	updatePunishedIPs(){
 		for(let i = 0; i < this.punishedIPs.length; i ++){
 			if(this.punishedIPs[i][2] < Date.now()){
 				this.punishedIPs.splice(i, 1);
 			}
 		}
+	},
+	addPunishedIP(ip:string, uuid:string, duration:number){
+		Automod.punishedIPs.push([ip, uuid, Date.now() + duration]);
+	},
+	setAutoflagTime(duration:number){
+		Automod.autoflagTime = Math.max(Automod.autoflagTime, Date.now() + duration);
 	},
 	checkAntiEvasion(fishP:FishPlayer){
 		this.updatePunishedIPs();
@@ -284,7 +291,7 @@ export const Automod = {
 		return true;
 	},
 	shouldAutoflag(){
-		return this.punishedIPs.length > 0;
+		return this.punishedIPs.length > 0 || this.autoflagTime > Date.now();
 	},
 	removePunishedIP(target:string){
 		let ipIndex:number;

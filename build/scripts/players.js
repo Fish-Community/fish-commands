@@ -1585,7 +1585,7 @@ var FishPlayer = /** @class */ (function () {
         Groups.player.each(function (p) { return p.uuid() == _this.uuid; }, function (p) { return p.kick(reason, duration); });
     };
     FishPlayer.prototype.setPunishedIP = function (duration) {
-        automod_1.Automod.punishedIPs.push([this.ip(), this.uuid, Date.now() + duration]);
+        automod_1.Automod.addPunishedIP(this.ip(), this.uuid, duration);
     };
     FishPlayer.prototype.setJokeName = function (name) {
         this.jokeName = name.trim();
