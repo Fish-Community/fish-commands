@@ -30,7 +30,10 @@ const Call: {
 	labelReliable(message:string | null, id:number, duration:number, worldx:number, worldy:number, flags:number):void;
 	labelReliable(message:string | null, id:number, duration:number, worldx:number, worldy:number):void;
 	labelReliable(message:string | null, duration:number, worldx:number, worldy:number):void;
+	sendMessage(con:NetConnection, message:string):void;
 	sendMessage(con:NetConnection, message:string, unformatted:string, sender:Player | null):void;
+	sendMessage(message:string):void;
+	sendMessage(message:string, unformatted:string, sender:Player | null):void;
 	[index: string]: any;
 };
 const Log: {
@@ -393,6 +396,7 @@ const Units: {
 };
 const StatusEffects: Record<string, StatusEffect>;
 class StatusEffect {
+	name: string;
 	show: boolean;
 	color: Color;
 	emoji(): string;

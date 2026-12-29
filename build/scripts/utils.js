@@ -559,8 +559,8 @@ function isBuildable(block) {
 }
 exports.getUnitType = (0, funcs_1.searchFixed)(function () { return Vars.content.units().select(function (u) { return !(u instanceof MissileUnitType || u.internal); }).toArray(); }, [
     function (u, q) { return u.name == q; },
-    function (u, q) { return u.name.includes(q.toLowerCase()); },
-]);
+    function (u, q) { return u.name.toLowerCase().includes(q.toLowerCase()); },
+], "recomputeOptions");
 /** The vanilla validation code doesn't work on servers */
 function isMapValidForGamemode(map) {
     if (map.custom)
@@ -593,9 +593,9 @@ function getBlock(block, filter) {
     var out;
     if (block in Blocks && Blocks[block] instanceof Block && check(Blocks[block]))
         return Blocks[block];
-    else if ((out = Vars.content.blocks().find(function (t) { return t.name.includes(block.toLowerCase()) && check(t); })))
+    else if ((out = Vars.content.blocks().find(function (t) { return t.name.toLowerCase().includes(block.toLowerCase()) && check(t); })))
         return out;
-    else if ((out = Vars.content.blocks().find(function (t) { return t.name.replace(/-/g, "").includes(block.toLowerCase().replace(/ /g, "")) && check(t); })))
+    else if ((out = Vars.content.blocks().find(function (t) { return t.name.toLowerCase().replace(/-/g, "").includes(block.toLowerCase().replace(/ /g, "")) && check(t); })))
         return out;
     else if (block.includes("airblast"))
         return Blocks.blastDrill;
@@ -961,8 +961,8 @@ function fishCommandsRootDirPath() {
 }
 /** Fails if "modeString" is invalid. */
 function applyEffectMode(modeString, unit, ticks) {
-    var e_6, _a, e_7, _b;
-    var _c;
+    var e_6, _a;
+    var _b, _c;
     var modes = {
         fast2: [StatusEffects.fast, StatusEffects.overdrive, StatusEffects.overclock],
         health: [StatusEffects.boss, StatusEffects.shielded],
@@ -1033,29 +1033,32 @@ function applyEffectMode(modeString, unit, ticks) {
             (0, commands_1.fail)("Failed to make the unit fly.");
         }
     };
+    var _loop_3 = function (mode) {
+        var e_7, _f;
+        var effects = (_c = (_b = match(mode, modes, null)) !== null && _b !== void 0 ? _b : (function (x) { return x ? [x] : null; })(Vars.content.statusEffects().find(function (e) { return e.name.toLowerCase().includes(mode.toLowerCase()); }))) !== null && _c !== void 0 ? _c : (0, commands_1.fail)("Invalid mode. Supported modes: ".concat(Object.keys(modes).join(", ")));
+        if (typeof effects === "function") {
+            effects(unit);
+        }
+        else {
+            try {
+                for (var effects_1 = (e_7 = void 0, __values(effects)), effects_1_1 = effects_1.next(); !effects_1_1.done; effects_1_1 = effects_1.next()) {
+                    var effect = effects_1_1.value;
+                    unit.apply(effect, ticks);
+                }
+            }
+            catch (e_7_1) { e_7 = { error: e_7_1 }; }
+            finally {
+                try {
+                    if (effects_1_1 && !effects_1_1.done && (_f = effects_1.return)) _f.call(effects_1);
+                }
+                finally { if (e_7) throw e_7.error; }
+            }
+        }
+    };
     try {
         for (var _d = __values(modeString.split(/[ ,.|&]/)), _e = _d.next(); !_e.done; _e = _d.next()) {
             var mode = _e.value;
-            var effects = (_c = match(mode, modes, null)) !== null && _c !== void 0 ? _c : (mode in StatusEffects && StatusEffects[mode] instanceof StatusEffect ? [StatusEffects[mode]] :
-                (0, commands_1.fail)("Invalid mode. Supported modes: ".concat(Object.keys(modes).join(", "))));
-            if (typeof effects === "function") {
-                effects(unit);
-            }
-            else {
-                try {
-                    for (var effects_1 = (e_7 = void 0, __values(effects)), effects_1_1 = effects_1.next(); !effects_1_1.done; effects_1_1 = effects_1.next()) {
-                        var effect = effects_1_1.value;
-                        unit.apply(effect, ticks);
-                    }
-                }
-                catch (e_7_1) { e_7 = { error: e_7_1 }; }
-                finally {
-                    try {
-                        if (effects_1_1 && !effects_1_1.done && (_b = effects_1.return)) _b.call(effects_1);
-                    }
-                    finally { if (e_7) throw e_7.error; }
-                }
-            }
+            _loop_3(mode);
         }
     }
     catch (e_6_1) { e_6 = { error: e_6_1 }; }

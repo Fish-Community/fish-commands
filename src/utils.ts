@@ -364,8 +364,8 @@ export function isBuildable(block:Block){
 export const getUnitType = searchFixed(
 	() => Vars.content.units().select((u:UnitType) => !(u instanceof MissileUnitType || u.internal)).toArray(), [
 		(u, q) => u.name == q,
-		(u, q) => u.name.includes(q.toLowerCase()),
-	]
+		(u, q) => u.name.toLowerCase().includes(q.toLowerCase()),
+	], "recomputeOptions"
 );
 
 /** The vanilla validation code doesn't work on servers */
@@ -399,8 +399,8 @@ export function getBlock(block:string, filter:"buildable" | "air" | "all"):Block
 	} satisfies Record<string, (b:Block) => boolean>)[filter];
 	let out:Block | null;
 	if(block in Blocks && Blocks[block] instanceof Block && check(Blocks[block])) return Blocks[block];
-	else if((out = Vars.content.blocks().find(t => t.name.includes(block.toLowerCase()) && check(t)))) return out;
-	else if((out = Vars.content.blocks().find(t => t.name.replace(/-/g, "").includes(block.toLowerCase().replace(/ /g, "")) && check(t)))) return out;
+	else if((out = Vars.content.blocks().find(t => t.name.toLowerCase().includes(block.toLowerCase()) && check(t)))) return out;
+	else if((out = Vars.content.blocks().find(t => t.name.toLowerCase().replace(/-/g, "").includes(block.toLowerCase().replace(/ /g, "")) && check(t)))) return out;
 	else if(block.includes("airblast")) return Blocks.blastDrill;
 	return `"${block}" is not a valid block.`;
 }
@@ -840,8 +840,8 @@ export function applyEffectMode(modeString:string, unit:Unit, ticks:number){
 	} satisfies Record<string, StatusEffect[] | ((u:Unit) => void)>;
 	for(const mode of modeString.split(/[ ,.|&]/)){
 		const effects = match(mode, modes, null) ??
-			(mode in StatusEffects && StatusEffects[mode] instanceof StatusEffect ? [StatusEffects[mode]] :
-			fail(`Invalid mode. Supported modes: ${Object.keys(modes).join(", ")}`));
+			(x => x ? [x] : null)(Vars.content.statusEffects().find(e => e.name.toLowerCase().includes(mode.toLowerCase()))) ??
+			fail(`Invalid mode. Supported modes: ${Object.keys(modes).join(", ")}`);
 		if(typeof effects === "function"){
 			effects(unit);
 		} else {
