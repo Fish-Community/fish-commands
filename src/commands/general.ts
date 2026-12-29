@@ -885,7 +885,10 @@ Please stop attacking and [lime]build defenses[] first!`
 				.on("success", () => neutralGameover())
 				.on("vote passed", () => Call.sendMessage(`RTV: [green]Vote has passed, changing map.`))
 				.on("vote failed", () => Call.sendMessage(`RTV: [red]Vote failed.`))
-				.on("player vote change", (t, _, player, oldVote, newVote) => Call.sendMessage(`RTV: ${player.name}[white] ${oldVote == newVote ? "still " : ""}wants to change the map. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
+				.on("player vote change", (t, _, player, oldVote, newVote) => {
+					const overrideIsSame = Reflect.get(Vars.maps, "nextMapOverride") == Vars.state.map;
+					Call.sendMessage(`RTV: ${player.name}[white] ${oldVote == newVote ? "still " : ""}wants to ${overrideIsSame ? "restart" : "change"} the map. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`);
+				})
 				.on("player vote removed", (t, _, player) => Call.sendMessage(`RTV: ${player.name}[white] has left the game. [green]${t.currentVotes()}[white] votes, [green]${t.requiredVotes()}[white] required.`))
 		}),
 		requirements: [Req.cooldown(10000), Req.gameRunning],

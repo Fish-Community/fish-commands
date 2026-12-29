@@ -1123,7 +1123,10 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                 .on("success", function () { return (0, utils_1.neutralGameover)(); })
                 .on("vote passed", function () { return Call.sendMessage("RTV: [green]Vote has passed, changing map."); })
                 .on("vote failed", function () { return Call.sendMessage("RTV: [red]Vote failed."); })
-                .on("player vote change", function (t, _, player, oldVote, newVote) { return Call.sendMessage("RTV: ".concat(player.name, "[white] ").concat(oldVote == newVote ? "still " : "", "wants to change the map. [green]").concat(t.currentVotes(), "[white] votes, [green]").concat(t.requiredVotes(), "[white] required.")); })
+                .on("player vote change", function (t, _, player, oldVote, newVote) {
+                var overrideIsSame = Reflect.get(Vars.maps, "nextMapOverride") == Vars.state.map;
+                Call.sendMessage("RTV: ".concat(player.name, "[white] ").concat(oldVote == newVote ? "still " : "", "wants to ").concat(overrideIsSame ? "restart" : "change", " the map. [green]").concat(t.currentVotes(), "[white] votes, [green]").concat(t.requiredVotes(), "[white] required."));
+            })
                 .on("player vote removed", function (t, _, player) { return Call.sendMessage("RTV: ".concat(player.name, "[white] has left the game. [green]").concat(t.currentVotes(), "[white] votes, [green]").concat(t.requiredVotes(), "[white] required.")); })
         }); },
         requirements: [commands_1.Req.cooldown(10000), commands_1.Req.gameRunning],
