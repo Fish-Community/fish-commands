@@ -327,7 +327,7 @@ ${target == sender ? `Your` : `${target.cleanedName}'s`} rank prefix is now ${ta
 				isHidden: true,
 				handler({ sender, lastUsedSuccessfullySender }) {
 					if(Date.now() - lastUsedSuccessfullySender > Duration.minutes(1))
-						FishPlayer.messageAllWithPerm(server.requiredPerm,
+						FishPlayer.messageAllWithPerm(server.messagePerm,
 							`${sender.name}[magenta] has gone to the ${server.name} server. Use [cyan]/${server.name} [magenta]to join them!`
 						);
 					Call.connect(sender.con(), server.ip, server.port);
