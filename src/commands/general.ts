@@ -1157,7 +1157,9 @@ ${highestVotedMaps.map(({key:map, value:votes}) =>
 				endVote();
 			else resetVotes(true);
 		});
-		Events.on(EventType.ServerLoadEvent, () => resetVotes(true));
+		Events.on(EventType.PlayerLeave, e => {
+			votes.delete(FishPlayer.get(e.player));
+		});
 
 		return {
 			args: ['map:mapOrRandom'],

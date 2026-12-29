@@ -1398,7 +1398,9 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
             else
                 resetVotes(true);
         });
-        Events.on(EventType.ServerLoadEvent, function () { return resetVotes(true); });
+        Events.on(EventType.PlayerLeave, function (e) {
+            votes.delete(players_1.FishPlayer.get(e.player));
+        });
         return {
             args: ['map:mapOrRandom'],
             description: 'Allows you to vote for the next map. Use /maps to see all available maps.',
