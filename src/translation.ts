@@ -99,9 +99,9 @@ export async function handleMessage(sender: Player, message: string) {
 
 function getFormatted(sender:FishPlayer<true>, message:string, receiver:FishPlayer){
 	const name =
-		receiver.hasPerm("seeOverrideNames") ? (sender.overrideName ?? sender.prefixedName) :
-		receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
-		sender.prefixedName;
+		(receiver.hasPerm("seeOverrideNames") ? sender.overrideName : null) ??
+		(receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
+		sender.prefixedName);
 	return `[coral][[[#${sender.player.color.toString().toUpperCase()}]${name}[coral]]:[white] ${message}`;
 }
 

@@ -207,9 +207,8 @@ function handleMessage(sender, message) {
 }
 function getFormatted(sender, message, receiver) {
     var _a;
-    var name = receiver.hasPerm("seeOverrideNames") ? ((_a = sender.overrideName) !== null && _a !== void 0 ? _a : sender.prefixedName) :
-        receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
-            sender.prefixedName;
+    var name = (_a = (receiver.hasPerm("seeOverrideNames") ? sender.overrideName : null)) !== null && _a !== void 0 ? _a : (receiver.hasPerm("bypassVanish") ? (sender.unvanishedPrefixedName) :
+        sender.prefixedName);
     return "[coral][[[#".concat(sender.player.color.toString().toUpperCase(), "]").concat(name, "[coral]]:[white] ").concat(message);
 }
 function sendCachedTranslations(sender, message, cleanedMessage, languagesToFetch) {
