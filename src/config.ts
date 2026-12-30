@@ -149,6 +149,7 @@ export const heuristics = {
 	blocksBrokenAfterJoin: 40,
 };
 export const stopAntiEvadeTime = Duration.minutes(30);
+export const banAntiEvadeTime = Duration.minutes(105);
 export const backendIP = '127.0.0.1:5082';
 export const translationApiUrl = "https://translate.eradication.industries";
 

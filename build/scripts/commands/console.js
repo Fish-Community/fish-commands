@@ -486,7 +486,7 @@ exports.commands = (0, commands_1.consoleCommandList)({
                     output("&lrIP &c\"".concat(ip, "\"&lr was banned. UUID &c\"").concat(uuid, "\"&lr was banned. Ban was synced to other servers."));
                 }
             }
-            automod_1.Automod.setAutoflagTime(funcs_1.Duration.minutes(35));
+            automod_1.Automod.setAutoflagTime(config_1.banAntiEvadeTime);
             (0, utils_1.updateBans)(function (player) { return "[scarlet]Player [yellow]".concat(player.name, "[scarlet] has been whacked."); });
         }
     },

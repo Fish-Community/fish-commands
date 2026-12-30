@@ -5,7 +5,7 @@ This file contains all the console commands, which can be run through the server
 
 import * as api from "/api";
 import { Antibot, Automod } from "/automod";
-import { FishServer, Gamemode, Mode, stopAntiEvadeTime } from "/config";
+import { banAntiEvadeTime, FishServer, Gamemode, Mode, stopAntiEvadeTime } from "/config";
 import { updateMaps } from "/files";
 import * as fjsContext from "/fjsContext";
 import { consoleCommandList, fail } from "/frameworks/commands";
@@ -252,7 +252,7 @@ export const commands = consoleCommandList({
 					output(`&lrIP &c"${ip}"&lr was banned. UUID &c"${uuid}"&lr was banned. Ban was synced to other servers.`);
 				}
 			}
-			Automod.setAutoflagTime(Duration.minutes(35));
+			Automod.setAutoflagTime(banAntiEvadeTime);
 
 			updateBans(player => `[scarlet]Player [yellow]${player.name}[scarlet] has been whacked.`);
 		}
