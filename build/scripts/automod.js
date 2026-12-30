@@ -291,6 +291,7 @@ function checkVPNAndJoins(fishP) {
     var ip = fishP.ip();
     var info = fishP.info();
     api.isVpn(ip, function (isVpn) {
+        var _a;
         if (isVpn) {
             Log.warn("IP ".concat(ip, " was flagged as VPN. Flag rate: ").concat(players_1.FishPlayer.stats.numIpsFlagged, "/").concat(players_1.FishPlayer.stats.numIpsChecked, " (").concat(100 * players_1.FishPlayer.stats.numIpsFlagged / players_1.FishPlayer.stats.numIpsChecked, "%)"));
             fishP.ipDetectedVpn = true;
@@ -338,7 +339,7 @@ function checkVPNAndJoins(fishP) {
         if (info.timesJoined == 1) {
             var message = "&lrNew player joined: &c".concat(fishP.cleanedName, "&lr (&c").concat(fishP.uuid, "&lr/&c").concat(ip, "&lr)");
             //Add BEL, this causes an audible noise
-            if (globals_1.fishState.joinBell)
+            if (globals_1.fishState.joinBell || (globals_1.fishState.joinBellName && globals_1.fishState.joinBellName == Strings.stripColors((_a = fishP.originalName) !== null && _a !== void 0 ? _a : "")))
                 message += '\x07';
             Log.info(message);
         }

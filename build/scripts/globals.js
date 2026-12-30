@@ -18,6 +18,7 @@ exports.fishState = {
     labels: [],
     peacefulMode: false,
     joinBell: false,
+    joinBellName: null,
     startTime: Date.now(),
     antibotData: {
         nameBlacklist: null,

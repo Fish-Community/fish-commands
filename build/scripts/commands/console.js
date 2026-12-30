@@ -607,11 +607,30 @@ exports.commands = (0, commands_1.consoleCommandList)({
         handler: function (_a) {
             var _b = _a.args.on, on = _b === void 0 ? !globals_1.fishState.joinBell : _b;
             globals_1.fishState.joinBell = on;
+            if (!on)
+                globals_1.fishState.joinBellName = null;
             if (globals_1.fishState.joinBell) {
                 Log.info("Enabled sound on new player join. Run \"joinbell\" again to turn it off.");
             }
             else {
                 Log.info("Disabled sound on new player join.");
+            }
+        }
+    },
+    joinbellname: {
+        args: ["name:string?"],
+        description: "Toggles the join bell on name function.",
+        handler: function (_a) {
+            var name = _a.args.name, outputSuccess = _a.outputSuccess, f = _a.f;
+            if (!name) {
+                if (!globals_1.fishState.joinBellName)
+                    (0, commands_1.fail)("Sound on new player join is already disabled.");
+                globals_1.fishState.joinBellName = null;
+                outputSuccess("Disabled sound on new player joins.");
+            }
+            else {
+                globals_1.fishState.joinBellName = name;
+                outputSuccess(f(templateObject_5 || (templateObject_5 = __makeTemplateObject(["Enabled sound on new player joins with name ", "."], ["Enabled sound on new player joins with name ", "."])), name));
             }
         }
     },
@@ -823,7 +842,7 @@ exports.commands = (0, commands_1.consoleCommandList)({
             var args = _a.args, f = _a.f, outputSuccess = _a.outputSuccess;
             (0, commands_1.fail)("No.");
             if (args.player.hasPerm("blockTrolling"))
-                (0, commands_1.fail)(f(templateObject_5 || (templateObject_5 = __makeTemplateObject(["Operation aborted: Player ", " is insufficiently trollable."], ["Operation aborted: Player ", " is insufficiently trollable."])), args.player));
+                (0, commands_1.fail)(f(templateObject_6 || (templateObject_6 = __makeTemplateObject(["Operation aborted: Player ", " is insufficiently trollable."], ["Operation aborted: Player ", " is insufficiently trollable."])), args.player));
             var oldName = args.player.name;
             if (args.player.ranksAtLeast("active")) {
                 //Joke
@@ -867,12 +886,12 @@ exports.commands = (0, commands_1.consoleCommandList)({
                             if (!args.player.marked()) return [3 /*break*/, 2];
                             //overload: overwrite stoptime
                             if (!args.time)
-                                (0, commands_1.fail)(f(templateObject_6 || (templateObject_6 = __makeTemplateObject(["Player ", " is already marked."], ["Player ", " is already marked."])), args.player));
+                                (0, commands_1.fail)(f(templateObject_7 || (templateObject_7 = __makeTemplateObject(["Player ", " is already marked."], ["Player ", " is already marked."])), args.player));
                             previousTime = (0, utils_1.formatTime)(args.player.unmarkTime - Date.now());
                             return [4 /*yield*/, args.player.updateStopTime(args.time)];
                         case 1:
                             _f.sent();
-                            outputSuccess(f(templateObject_7 || (templateObject_7 = __makeTemplateObject(["Player ", "'s stop time has been updated to ", " (was ", ")."], ["Player ", "'s stop time has been updated to ", " (was ", ")."])), args.player, (0, utils_1.formatTime)(args.time), previousTime));
+                            outputSuccess(f(templateObject_8 || (templateObject_8 = __makeTemplateObject(["Player ", "'s stop time has been updated to ", " (was ", ")."], ["Player ", "'s stop time has been updated to ", " (was ", ")."])), args.player, (0, utils_1.formatTime)(args.time), previousTime));
                             return [2 /*return*/];
                         case 2:
                             time = (_c = args.time) !== null && _c !== void 0 ? _c : funcs_1.Duration.days(7);
@@ -1088,12 +1107,12 @@ exports.commands = (0, commands_1.consoleCommandList)({
                         case 0:
                             (_c = args.duration) !== null && _c !== void 0 ? _c : (args.duration = globals_1.maxTime);
                             if (args.player.muted())
-                                (0, commands_1.fail)(f(templateObject_8 || (templateObject_8 = __makeTemplateObject(["Player ", " is already muted."], ["Player ", " is already muted."])), args.player));
+                                (0, commands_1.fail)(f(templateObject_9 || (templateObject_9 = __makeTemplateObject(["Player ", " is already muted."], ["Player ", " is already muted."])), args.player));
                             return [4 /*yield*/, args.player.mute("console", args.duration)];
                         case 1:
                             _d.sent();
                             (0, utils_1.logAction)('muted', "console", args.player);
-                            outputSuccess(f(templateObject_9 || (templateObject_9 = __makeTemplateObject(["Muted player ", " for ", "."], ["Muted player ", " for ", "."])), args.player, (0, utils_1.formatTime)(args.duration)));
+                            outputSuccess(f(templateObject_10 || (templateObject_10 = __makeTemplateObject(["Muted player ", " for ", "."], ["Muted player ", " for ", "."])), args.player, (0, utils_1.formatTime)(args.duration)));
                             return [2 /*return*/];
                     }
                 });
@@ -1110,14 +1129,14 @@ exports.commands = (0, commands_1.consoleCommandList)({
                     switch (_c.label) {
                         case 0:
                             if (!args.player.muted() && args.player.autoflagged)
-                                (0, commands_1.fail)(f(templateObject_10 || (templateObject_10 = __makeTemplateObject(["Player ", " is not muted, but they are autoflagged. You probably want to free them with /free."], ["Player ", " is not muted, but they are autoflagged. You probably want to free them with /free."])), args.player));
+                                (0, commands_1.fail)(f(templateObject_11 || (templateObject_11 = __makeTemplateObject(["Player ", " is not muted, but they are autoflagged. You probably want to free them with /free."], ["Player ", " is not muted, but they are autoflagged. You probably want to free them with /free."])), args.player));
                             if (!args.player.muted())
-                                (0, commands_1.fail)(f(templateObject_11 || (templateObject_11 = __makeTemplateObject(["Player ", " is not muted."], ["Player ", " is not muted."])), args.player));
+                                (0, commands_1.fail)(f(templateObject_12 || (templateObject_12 = __makeTemplateObject(["Player ", " is not muted."], ["Player ", " is not muted."])), args.player));
                             return [4 /*yield*/, args.player.unmute("console")];
                         case 1:
                             _c.sent();
                             (0, utils_1.logAction)('unmuted', "console", args.player);
-                            outputSuccess(f(templateObject_12 || (templateObject_12 = __makeTemplateObject(["Unmuted player ", "."], ["Unmuted player ", "."])), args.player));
+                            outputSuccess(f(templateObject_13 || (templateObject_13 = __makeTemplateObject(["Unmuted player ", "."], ["Unmuted player ", "."])), args.player));
                             return [2 /*return*/];
                     }
                 });
@@ -1138,7 +1157,7 @@ exports.commands = (0, commands_1.consoleCommandList)({
                         case 1:
                             _c.sent();
                             (0, utils_1.logAction)('freed', "console", args.player);
-                            outputSuccess(f(templateObject_13 || (templateObject_13 = __makeTemplateObject(["Player ", " has been unmarked."], ["Player ", " has been unmarked."])), args.player));
+                            outputSuccess(f(templateObject_14 || (templateObject_14 = __makeTemplateObject(["Player ", " has been unmarked."], ["Player ", " has been unmarked."])), args.player));
                             return [3 /*break*/, 3];
                         case 2:
                             if (args.player.autoflagged) {
@@ -1148,10 +1167,10 @@ exports.commands = (0, commands_1.consoleCommandList)({
                                     args.player.updateName();
                                     args.player.forceRespawn();
                                 }
-                                outputSuccess(f(templateObject_14 || (templateObject_14 = __makeTemplateObject(["Player ", " has been unflagged."], ["Player ", " has been unflagged."])), args.player));
+                                outputSuccess(f(templateObject_15 || (templateObject_15 = __makeTemplateObject(["Player ", " has been unflagged."], ["Player ", " has been unflagged."])), args.player));
                             }
                             else {
-                                outputFail(f(templateObject_15 || (templateObject_15 = __makeTemplateObject(["Player ", " is not marked or autoflagged."], ["Player ", " is not marked or autoflagged."])), args.player));
+                                outputFail(f(templateObject_16 || (templateObject_16 = __makeTemplateObject(["Player ", " is not marked or autoflagged."], ["Player ", " is not marked or autoflagged."])), args.player));
                             }
                             _c.label = 3;
                         case 3: return [2 /*return*/];
@@ -1220,8 +1239,8 @@ exports.commands = (0, commands_1.consoleCommandList)({
             (0, utils_1.logAction)("kicked", "console", args.player, (_d = args.reason) !== null && _d !== void 0 ? _d : undefined, duration);
             if (duration > 60000)
                 args.player.setPunishedIP(config_1.stopAntiEvadeTime);
-            outputSuccess(f(templateObject_16 || (templateObject_16 = __makeTemplateObject(["Kicked player ", " for ", " with reason \"", "\""], ["Kicked player ", " for ", " with reason \"", "\""])), args.player, (0, utils_1.formatTime)(duration), reason));
+            outputSuccess(f(templateObject_17 || (templateObject_17 = __makeTemplateObject(["Kicked player ", " for ", " with reason \"", "\""], ["Kicked player ", " for ", " with reason \"", "\""])), args.player, (0, utils_1.formatTime)(duration), reason));
         }
     },
 });
-var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16;
+var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17;

@@ -19,6 +19,7 @@ export const fishState = {
 	labels: [] as Label[],
 	peacefulMode: false,
 	joinBell: false,
+	joinBellName: null as string | null,
 	startTime: Date.now(),
 	antibotData: {
 		nameBlacklist: null as null | [string, Pattern],

@@ -363,10 +363,25 @@ export const commands = consoleCommandList({
 		description: "Toggles the join bell function.",
 		handler({args:{on = !fishState.joinBell}}){
 			fishState.joinBell = on;
+			if(!on) fishState.joinBellName = null;
 			if(fishState.joinBell){
 				Log.info(`Enabled sound on new player join. Run "joinbell" again to turn it off.`);
 			} else {
 				Log.info(`Disabled sound on new player join.`);
+			}
+		}
+	},
+	joinbellname: {
+		args: ["name:string?"],
+		description: "Toggles the join bell on name function.",
+		handler({ args: { name }, outputSuccess, f}){
+			if(!name){
+				if(!fishState.joinBellName) fail(`Sound on new player join is already disabled.`);
+				fishState.joinBellName = null;
+				outputSuccess(`Disabled sound on new player joins.`);
+			} else {
+				fishState.joinBellName = name;
+				outputSuccess(f`Enabled sound on new player joins with name ${name}.`);
 			}
 		}
 	},

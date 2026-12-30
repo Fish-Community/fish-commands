@@ -238,7 +238,7 @@ export function checkVPNAndJoins(fishP:FishPlayer){
 		if(info.timesJoined == 1){
 			let message = `&lrNew player joined: &c${fishP.cleanedName}&lr (&c${fishP.uuid}&lr/&c${ip}&lr)`;
 			//Add BEL, this causes an audible noise
-			if(fishState.joinBell) message += '\x07';
+			if(fishState.joinBell || (fishState.joinBellName && fishState.joinBellName == Strings.stripColors(fishP.originalName ?? ""))) message += '\x07';
 			Log.info(message);
 		}
 	}, err => {
