@@ -1,0 +1,41 @@
+$schema: "https://raw.githubusercontent.com/BalaM314/mindustry-json-schema/refs/heads/master/schema/v159.7/unit-content-patch.json"
+localizedName: Griefer
+type: flying
+shownPlanets: []
+
+flying: true
+hitSize: 12
+treadPullOffset: 3
+speed: 0.75
+rotateSpeed: 3.5
+health: 850
+armor: 6
+itemCapacity: 0
+floorMultiplier: 0.95
+treadRects: [
+  [-20, -25, 14, 51]
+]
+researchCostMultiplier: 0
+
+tankMoveVolume: 0.16
+tankMoveSound: tankMoveSmall
+
+weapons: [{
+  type: Weapon
+  name: stell-weapon
+  shootSound: shootStell
+  layerOffset: 0.0001
+  reload: 50
+  shootY: 4.5
+  recoil: 1
+  rotate: true
+  rotateSpeed: 2.2
+  mirror: false
+  x: 0
+  y: -0.75
+  heatColor: f9350f
+  cooldownTime: 30
+
+  controllable: false
+  aiControllable: false
+}]

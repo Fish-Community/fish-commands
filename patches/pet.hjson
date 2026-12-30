@@ -1,0 +1,54 @@
+$schema: "https://raw.githubusercontent.com/BalaM314/mindustry-json-schema/refs/heads/master/schema/v159.7/unit-content-patch.json"
+localizedName: Pet
+type: legs
+shownPlanets: []
+
+speed: 0.72
+drag: 0.11
+hitSize: 9
+rotateSpeed: 3
+health: 680
+armor: 4
+legStraightness: 0.3
+stepShake: 0
+stepSound: walkerStepTiny
+stepSoundVolume: 0.4
+
+legCount: 6
+legLength: 8
+lockLegBase: true
+legContinuousMove: true
+legExtension: -2
+legBaseOffset: 3
+legMaxLength: 1.1
+legMinLength: 0.2
+legLengthScl: 0.96
+legForwardScl: 1.1
+legGroupSize: 3
+rippleScale: 0.2
+
+legMoveSpace: 1
+allowLegStep: true
+hovering: true
+legPhysicsLayer: false
+
+shadowElevation: 0.1
+groundLayer: 74
+targetAir: false
+researchCostMultiplier: 0
+
+weapons: [{
+  type: Weapon
+  name: merui-weapon
+  mirror: false
+  showStatSprite: false
+  x: 0
+  y: 1
+  shootY: 4
+  reload: 63
+  cooldownTime: 42
+  heatColor: AB3400
+
+  controllable: false
+  aiControllable: false
+}]

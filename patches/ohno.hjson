@@ -1,0 +1,27 @@
+$schema: "https://raw.githubusercontent.com/BalaM314/mindustry-json-schema/refs/heads/master/schema/v159.7/unit-content-patch.json"
+localizedName: Ohno
+type: legs
+shownPlanets: []
+
+legCount: 4
+legLength: 9
+legForwardScl: 0.6
+legMoveSpace: 1.4
+allowLegStep: false
+
+targetBuildingsMobile: false
+lowAltitude: true
+mineSpeed: 6.5
+mineTier: 1
+buildSpeed: 0.5
+drag: 0.05
+speed: 3
+rotateSpeed: 15
+accel: 0.1
+fogRadius: 0
+itemCapacity: 3
+health: 150
+engineOffset: 6
+hitSize: 8
+wreckSoundVolume: 0.8
+deathSoundVolume: 0.7

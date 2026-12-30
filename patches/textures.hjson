@@ -1,0 +1,28 @@
+name: Textures
+
+unit: {
+  dp-pet: {
+    region: merui
+    uiIcon: unit-merui-ui
+    fullIcon: unit-merui-full
+    legRegion: merui-leg
+    legBaseRegion: merui-leg-base
+    baseRegion: clear
+    shadowRegion: unit-merui-full
+  }
+  dp-ohno: {
+    region: alpha
+    uiIcon: unit-alpha-ui
+    fullIcon: unit-alpha-full
+    shadowRegion: unit-alpha-full
+  }
+  dp-griefer: {
+    region: stell
+    uiIcon: unit-stell-ui
+    fullIcon: unit-stell-full
+    treadRegion: stell-treads
+    cellRegion: stell-cell
+    shadowRegion: unit-stell-full
+    "weapons.0.region": stell-weapon
+  }
+}
