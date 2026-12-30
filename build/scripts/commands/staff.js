@@ -1646,6 +1646,21 @@ exports.commands = (0, commands_1.commandList)({
                 outputSuccess("The patch is now ".concat(state ? '[green]on' : '[red]off', "."));
             }
         }
-    }
+    },
+    autoflagger: {
+        args: ["duration:time"],
+        perm: commands_1.Perm.mod,
+        description: "Toggles the autoflagger override.",
+        handler: function (_a) {
+            var duration = _a.args.duration, outputSuccess = _a.outputSuccess, output = _a.output, f = _a.f, admins = _a.admins;
+            if (duration > funcs_1.Duration.hours(2))
+                (0, commands_1.fail)("Maximum duration is 2 hours.");
+            automod_1.Automod.autoflagTime = Date.now() + duration;
+            outputSuccess("Enabled the autoflagger for ".concat((0, utils_1.formatTime)(duration), "."));
+            if (duration == 0 && automod_1.Automod.shouldAutoflag()) {
+                output(f(templateObject_80 || (templateObject_80 = __makeTemplateObject(["Note: autoflagger is still active due to the recent punishment of player ", ""], ["Note: autoflagger is still active due to the recent punishment of player ", ""])), admins.getInfo(automod_1.Automod.punishedIPs[0][1])));
+            }
+        }
+    },
 });
-var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17, templateObject_18, templateObject_19, templateObject_20, templateObject_21, templateObject_22, templateObject_23, templateObject_24, templateObject_25, templateObject_26, templateObject_27, templateObject_28, templateObject_29, templateObject_30, templateObject_31, templateObject_32, templateObject_33, templateObject_34, templateObject_35, templateObject_36, templateObject_37, templateObject_38, templateObject_39, templateObject_40, templateObject_41, templateObject_42, templateObject_43, templateObject_44, templateObject_45, templateObject_46, templateObject_47, templateObject_48, templateObject_49, templateObject_50, templateObject_51, templateObject_52, templateObject_53, templateObject_54, templateObject_55, templateObject_56, templateObject_57, templateObject_58, templateObject_59, templateObject_60, templateObject_61, templateObject_62, templateObject_63, templateObject_64, templateObject_65, templateObject_66, templateObject_67, templateObject_68, templateObject_69, templateObject_70, templateObject_71, templateObject_72, templateObject_73, templateObject_74, templateObject_75, templateObject_76, templateObject_77, templateObject_78, templateObject_79;
+var templateObject_1, templateObject_2, templateObject_3, templateObject_4, templateObject_5, templateObject_6, templateObject_7, templateObject_8, templateObject_9, templateObject_10, templateObject_11, templateObject_12, templateObject_13, templateObject_14, templateObject_15, templateObject_16, templateObject_17, templateObject_18, templateObject_19, templateObject_20, templateObject_21, templateObject_22, templateObject_23, templateObject_24, templateObject_25, templateObject_26, templateObject_27, templateObject_28, templateObject_29, templateObject_30, templateObject_31, templateObject_32, templateObject_33, templateObject_34, templateObject_35, templateObject_36, templateObject_37, templateObject_38, templateObject_39, templateObject_40, templateObject_41, templateObject_42, templateObject_43, templateObject_44, templateObject_45, templateObject_46, templateObject_47, templateObject_48, templateObject_49, templateObject_50, templateObject_51, templateObject_52, templateObject_53, templateObject_54, templateObject_55, templateObject_56, templateObject_57, templateObject_58, templateObject_59, templateObject_60, templateObject_61, templateObject_62, templateObject_63, templateObject_64, templateObject_65, templateObject_66, templateObject_67, templateObject_68, templateObject_69, templateObject_70, templateObject_71, templateObject_72, templateObject_73, templateObject_74, templateObject_75, templateObject_76, templateObject_77, templateObject_78, templateObject_79, templateObject_80;

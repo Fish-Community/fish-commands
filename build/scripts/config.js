@@ -160,7 +160,7 @@ exports.multiCharSubstitutions = [
 //#region misc
 /** Used for anti-impersonation. Make sure to replace numbers with letters, for example, balam314 -> balamei4. */
 exports.adminNames = ["fish", "balamei4", "clashgone", "darthscion", "aricia", "rawsewage", "skeledragon", "edh8e", "everydayhuman8e", "benjamonsrl", "eradicator", "yapirona", "cudspent", "drexium", "vini2eo9"];
-exports.sneakybannedNames = ["☠[#0]Ðï[gray]§¢[white]ðÐ[#f]☠"];
+exports.sneakybannedNames = ["idiot"];
 exports.heuristics = {
     /** Will trip if more than this many blocks are broken within 25 seconds of joining. */
     blocksBrokenAfterJoin: 40,

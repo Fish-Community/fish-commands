@@ -1234,5 +1234,18 @@ Wave: ${r.wave}`
 				outputSuccess(`The patch is now ${state ? '[green]on' : '[red]off'}.`);
 			}
 		}
-	}
+	},
+	autoflagger: {
+		args: ["duration:time"],
+		perm: Perm.mod,
+		description: "Toggles the autoflagger override.",
+		handler({args: { duration }, outputSuccess, output, f, admins}){
+			if(duration > Duration.hours(2)) fail(`Maximum duration is 2 hours.`);
+			Automod.autoflagTime = Date.now() + duration;
+			outputSuccess(`Enabled the autoflagger for ${formatTime(duration)}.`);
+			if(duration == 0 && Automod.shouldAutoflag()){
+				output(f`Note: autoflagger is still active due to the recent punishment of player ${admins.getInfo(Automod.punishedIPs[0][1])}`);
+			}
+		}
+	},
 });
