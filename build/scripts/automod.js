@@ -381,6 +381,7 @@ exports.Automod = {
                     Log.warn("&yAutomatically banned player &b".concat(fishP.cleanedName, "&y (&b").concat(fishP.uuid, "&y/&b").concat(fishP.ip(), "&y) for suspected punishment evasion.\n\t&yPreviously used UUID &b").concat(uuid, "&y(&b").concat((_c = Vars.netServer.admins.getInfoOptional(uuid)) === null || _c === void 0 ? void 0 : _c.plainLastName(), "&y), currently using UUID &b").concat(fishP.uuid, "&y from the same IP address."));
                     players_1.FishPlayer.messageStaff("[yellow]Automatically banned player [white]".concat(fishP.name, "[yellow] for suspected punishment evasion."));
                     Vars.netServer.admins.bannedIPs.add(ip);
+                    Vars.netServer.admins.banPlayerID(fishP.uuid);
                     api.ban({ ip: ip, uuid: uuid });
                     fishP.kick(Packets.KickReason.banned);
                     return false;

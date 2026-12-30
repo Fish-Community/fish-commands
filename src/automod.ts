@@ -283,6 +283,7 @@ export const Automod = {
 				);
 				FishPlayer.messageStaff(`[yellow]Automatically banned player [white]${fishP.name}[yellow] for suspected punishment evasion.`);
 				Vars.netServer.admins.bannedIPs.add(ip);
+				Vars.netServer.admins.banPlayerID(fishP.uuid);
 				api.ban({ip, uuid});
 				fishP.kick(Packets.KickReason.banned);
 				return false;
