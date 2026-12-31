@@ -820,14 +820,22 @@ exports.commands = (0, commands_1.commandList)(__assign(__assign({ about: {
                 enabled: true,
                 ohnos: new Array(),
                 makeOhno: function (team, x, y) {
-                    var ohno = UnitTypes.atrax.create(team);
-                    ohno.set(x, y);
-                    ohno.type = UnitTypes.alpha;
-                    ohno.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
-                    ohno.resetController(); //does this work?
-                    ohno.add();
-                    this.ohnos.push(ohno);
-                    return ohno;
+                    var ohnoType = Vars.content.unit("dp-ohno");
+                    if (ohnoType) {
+                        var ohno = ohnoType.spawn(team, x, y);
+                        this.ohnos.push(ohno);
+                        return ohno;
+                    }
+                    else {
+                        var ohno = UnitTypes.atrax.create(team);
+                        ohno.set(x, y);
+                        ohno.type = UnitTypes.alpha;
+                        ohno.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
+                        ohno.resetController(); //does this work?
+                        ohno.add();
+                        this.ohnos.push(ohno);
+                        return ohno;
+                    }
                 },
                 updateLength: function () {
                     this.ohnos = this.ohnos.filter(function (o) { return o && o.isAdded() && !o.dead; });

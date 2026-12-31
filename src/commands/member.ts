@@ -33,7 +33,7 @@ export const commands = commandList({
 			const unit = sender.unit() ?? fail(`You do not have a unit for the pet to follow.`);
 			if(!Vars.fogControl.isDiscovered(sender.team(), World.conv(unit.x), World.conv(unit.y)))
 				fail(`Cannot spawn pets in fog.`);
-			const pet = UnitTypes.merui.spawn(sender.team(), unit.x, unit.y);
+			const pet = (Vars.content.unit("dp-pet") ?? UnitTypes.merui).spawn(sender.team(), unit.x, unit.y);
 			pet.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
 			data[sender.uuid] = pet;
 

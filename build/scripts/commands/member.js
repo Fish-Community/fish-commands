@@ -15,7 +15,7 @@ exports.commands = (0, commands_1.commandList)({
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
         data: {},
         handler: function (_a) {
-            var _b, _c;
+            var _b, _c, _d;
             var args = _a.args, sender = _a.sender, data = _a.data, outputSuccess = _a.outputSuccess;
             if (!args.name) {
                 var pet_1 = data[sender.uuid];
@@ -36,7 +36,7 @@ exports.commands = (0, commands_1.commandList)({
             var unit = (_c = sender.unit()) !== null && _c !== void 0 ? _c : (0, commands_1.fail)("You do not have a unit for the pet to follow.");
             if (!Vars.fogControl.isDiscovered(sender.team(), World.conv(unit.x), World.conv(unit.y)))
                 (0, commands_1.fail)("Cannot spawn pets in fog.");
-            var pet = UnitTypes.merui.spawn(sender.team(), unit.x, unit.y);
+            var pet = ((_d = Vars.content.unit("dp-pet")) !== null && _d !== void 0 ? _d : UnitTypes.merui).spawn(sender.team(), unit.x, unit.y);
             pet.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
             data[sender.uuid] = pet;
             Call.infoPopup('[#7FD7FD7f]\uE81B', 5, Align.topRight, 180, 0, 0, 10);

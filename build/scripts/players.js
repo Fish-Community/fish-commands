@@ -1623,14 +1623,21 @@ var FishPlayer = /** @class */ (function () {
     FishPlayer.prototype.stopUnit = function () {
         var unit = this.unit();
         if (unit) {
-            if (unit.spawnedByCore) {
-                unit.type = UnitTypes.stell;
-                unit.health = UnitTypes.stell.health;
-                unit.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
+            var griefer = Vars.content.unit("dp-griefer");
+            if (griefer) {
+                var newUnit = griefer.spawn(this.team(), unit.x, unit.y);
+                this.unit(newUnit);
             }
             else {
-                this.forceRespawn();
-                //This will cause FishPlayer.onRespawn to run, calling this function again, but then the player will be in a core unit, which can be safely stell'd
+                if (unit.spawnedByCore) {
+                    unit.type = UnitTypes.stell;
+                    unit.health = UnitTypes.stell.health;
+                    unit.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
+                }
+                else {
+                    this.forceRespawn();
+                    //This will cause FishPlayer.onRespawn to run, calling this function again, but then the player will be in a core unit, which can be safely stell'd
+                }
             }
         }
     };

@@ -617,14 +617,21 @@ Available types:[yellow]
 				enabled: true,
 				ohnos: new Array<Unit>(),
 				makeOhno(team:Team, x:number, y:number){
-					const ohno = UnitTypes.atrax.create(team);
-					ohno.set(x, y);
-					ohno.type = UnitTypes.alpha;
-					ohno.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
-					ohno.resetController(); //does this work?
-					ohno.add();
-					this.ohnos.push(ohno);
-					return ohno;
+					const ohnoType = Vars.content.unit("dp-ohno");
+					if(ohnoType){
+						const ohno = ohnoType.spawn(team, x, y);
+						this.ohnos.push(ohno);
+						return ohno;
+					} else {
+						const ohno = UnitTypes.atrax.create(team);
+						ohno.set(x, y);
+						ohno.type = UnitTypes.alpha;
+						ohno.apply(StatusEffects.disarmed, Number.MAX_SAFE_INTEGER);
+						ohno.resetController(); //does this work?
+						ohno.add();
+						this.ohnos.push(ohno);
+						return ohno;
+					}
 				},
 				updateLength(){
 					this.ohnos = this.ohnos.filter(o => o && o.isAdded() && !o.dead);
