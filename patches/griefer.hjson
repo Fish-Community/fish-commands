@@ -4,6 +4,7 @@ type: flying
 shownPlanets: []
 
 flying: true
+allowedInPayloads: false
 hitSize: 12
 treadPullOffset: 3
 speed: 0.75

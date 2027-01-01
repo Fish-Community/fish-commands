@@ -32,6 +32,8 @@ allowLegStep: true
 hovering: true
 legPhysicsLayer: false
 
+allowedInPayloads: false
+fogRadius: 0
 shadowElevation: 0.1
 groundLayer: 74
 targetAir: false
