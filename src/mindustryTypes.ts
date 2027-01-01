@@ -840,6 +840,9 @@ type Unit = {
 	isAdded():boolean;
 	isPlayer():boolean;
 	set(x: number, y:number):void;
+	tileX():number;
+	tileY():number;
+	canPass(tileX: number, tileY: number):boolean;
 	approach(vec: Vec2):void;
 	hasPayload: undefined | (() => boolean);
 	getPlayer():Player | null;

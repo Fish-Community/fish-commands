@@ -70,6 +70,10 @@ export const commands = commandList({
 						if(Tmp.v1.len() > 20*8){
 							currentPet.apply(StatusEffects.fast, 60);
 						}
+						if(Tmp.v1.len() > 60*8 && currentPet.canPass(unit.tileX(), unit.tileY())){
+							//teleport
+							currentPet.set(unit.x, unit.y);
+						}
 						Call.label(petName, id, -1, currentPet.x, currentPet.y + 5);
 						//Pets share the sender's trail
 						if(sender.trail){
