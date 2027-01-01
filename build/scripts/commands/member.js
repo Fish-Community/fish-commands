@@ -12,6 +12,7 @@ exports.commands = (0, commands_1.commandList)({
         args: ["name:string?"],
         description: 'Spawns a cool pet with a displayed name that follows you around.',
         perm: commands_1.Perm.member,
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
         data: {},
         handler: function (_a) {
             var _b, _c;

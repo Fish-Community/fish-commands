@@ -61,6 +61,7 @@ function downloadMaps(githubListing) {
     return promise_1.Promise.all(githubListing.map(function (fileEntry) {
         if (!(typeof fileEntry.download_url == "string")) {
             Log.warn("Map ".concat(fileEntry.name, " has no valid download link, skipped."));
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
             return promise_1.Promise.resolve(null);
         }
         return downloadFile(fileEntry.download_url, Vars.customMapDirectory.child(fileEntry.name).absolutePath());

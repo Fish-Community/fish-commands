@@ -47,7 +47,7 @@ export const outputFormatter_server = tagProcessorPartial<Formattable, string | 
 		chunk satisfies never;
 		Log.err("Invalid format object!");
 		Log.info(chunk);
-		return chunk as string; //let it get stringified by the JS engine
+		return String(chunk); //let it get stringified by the JS engine
 	}
 });
 export const outputFormatter_client = tagProcessorPartial<Formattable, string | null>((chunk, i, data, stringChunks) => {
@@ -90,7 +90,7 @@ export const outputFormatter_client = tagProcessorPartial<Formattable, string | 
 		chunk satisfies never;
 		Log.err("Invalid format object!");
 		Log.info(chunk);
-		return chunk as string; //allow it to get stringified by the engine
+		return String(chunk); //allow it to get stringified by the engine
 	}
 });
 

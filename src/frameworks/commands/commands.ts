@@ -248,7 +248,7 @@ export async function processArgs(args: string[], processedCmdArgs: CommandArg[]
 							break;
 						case "@c": case "@cursor": {
 							if(!sender?.unit()) fail(`You must have a unit to use the @c selector.`);
-							const { mouseX, mouseY } = sender.player!;
+							const { mouseX, mouseY } = sender.player;
 							if(mouseX == 0 && mouseY == 0) fail(`Unable to read your cursor position. (It says it's exactly at 0,0)`);
 							needsConfirm = true;
 							options = [
@@ -560,9 +560,9 @@ Events.on(EventType.TapEvent, (event:EventType["TapEvent"]) => {
 					sender.recentPlayers.clear();
 					shouldClearPlayers = false;
 				}
-				if(p instanceof FishPlayer) sender.recentPlayers!.add(p);
-				else if(p instanceof Player) sender.recentPlayers!.add(FishPlayer.get(p));
-				else if(p instanceof Administration.PlayerInfo) sender.recentPlayers!.add(FishPlayer.getFromInfo(p));
+				if(p instanceof FishPlayer) sender.recentPlayers.add(p);
+				else if(p instanceof Player) sender.recentPlayers.add(FishPlayer.get(p));
+				else if(p instanceof Administration.PlayerInfo) sender.recentPlayers.add(FishPlayer.getFromInfo(p));
 				return p;
 			},
 		});
@@ -674,9 +674,9 @@ export function register(commands: Record<string, FishCommandData<string, any> |
 								fishSender.recentPlayers.clear();
 								shouldClearPlayers = false;
 							}
-							if(p instanceof FishPlayer) fishSender.recentPlayers!.add(p);
-							else if(p instanceof Player) fishSender.recentPlayers!.add(FishPlayer.get(p));
-							else if(p instanceof Administration.PlayerInfo) fishSender.recentPlayers!.add(FishPlayer.getFromInfo(p));
+							if(p instanceof FishPlayer) fishSender.recentPlayers.add(p);
+							else if(p instanceof Player) fishSender.recentPlayers.add(FishPlayer.get(p));
+							else if(p instanceof Administration.PlayerInfo) fishSender.recentPlayers.add(FishPlayer.getFromInfo(p));
 							return p;
 						},
 					};

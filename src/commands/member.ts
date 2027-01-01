@@ -13,6 +13,7 @@ export const commands = commandList({
 		args: ["name:string?"],
 		description: 'Spawns a cool pet with a displayed name that follows you around.',
 		perm: Perm.member,
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
 		data: {} as Record<string, Unit>,
 		handler({args, sender, data, outputSuccess}){
 			if(!args.name){

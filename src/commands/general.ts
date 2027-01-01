@@ -69,7 +69,7 @@ export const commands = commandList({
 				if(sender.team() !== args.player.team()) fail(`Cannot teleport to players on another team.`);
 				if(sender.unit()?.hasPayload?.()) fail(`Cannot teleport to players while holding a payload.`);
 			}
-			teleportPlayer(sender.player!, args.player.player!);
+			teleportPlayer(sender.player, args.player.player);
 			outputSuccess(f`Teleported to ${args.player}`);
 		}
 	},
@@ -103,7 +103,7 @@ export const commands = commandList({
 
 			const targetLanguage = getLanguageFromCache(args.language);
 			sender.language = targetLanguage.code;
-			setPlayerLanguageEntry(sender.player!, targetLanguage.code);
+			setPlayerLanguageEntry(sender.player, targetLanguage.code);
 
 			outputSuccess(`Your translation language is now set to ${targetLanguage.name}.`);
 		}
@@ -409,7 +409,7 @@ ${target == sender ? `Your` : `${target.cleanedName}'s`} rank prefix is now ${ta
 				const senderUnit = sender.unit() ?? fail(`You do not have a unit.`);
 				const stayX = senderUnit.x;
 				const stayY = senderUnit.y;
-				const target = args.player.player!;
+				const target = args.player.player;
 				(function watch(){
 					const unit = target.unit();
 					if(data.has(sender.uuid) && unit){
@@ -836,6 +836,7 @@ Please stop attacking and [lime]build defenses[] first!`
 		async handler({sender, args: {waves}, data:{manager, waveUnitsAlive}}){
 			if(waveUnitsAlive()) fail("You can only run /vnw when all units from previous waves are dead.");
 			//Disable narrowing, this is async
+			// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
 			if(!manager.session as boolean){
 				waves ??= await Menu.menu(
 					"Start a Next Wave Vote",

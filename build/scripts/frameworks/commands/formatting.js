@@ -74,7 +74,7 @@ exports.outputFormatter_server = (0, funcs_1.tagProcessorPartial)(function (chun
         chunk;
         Log.err("Invalid format object!");
         Log.info(chunk);
-        return chunk; //let it get stringified by the JS engine
+        return String(chunk); //let it get stringified by the JS engine
     }
 });
 exports.outputFormatter_client = (0, funcs_1.tagProcessorPartial)(function (chunk, i, data, stringChunks) {
@@ -133,7 +133,7 @@ exports.outputFormatter_client = (0, funcs_1.tagProcessorPartial)(function (chun
         chunk;
         Log.err("Invalid format object!");
         Log.info(chunk);
-        return chunk; //allow it to get stringified by the engine
+        return String(chunk); //allow it to get stringified by the engine
     }
 });
 exports.fFunctions = {

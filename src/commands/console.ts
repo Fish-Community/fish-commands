@@ -137,7 +137,7 @@ export const commands = consoleCommandList({
 			for(const player of infoList){
 				const playerInfo = admins.getInfo(player.uuid);
 				outputString.push(
-`Info for player &c"${Strings.stripColors(player.name!)}" &lk(${player.name!})&fr
+`Info for player &c"${Strings.stripColors(player.name)}" &lk(${player.name})&fr
 	UUID: &c"${playerInfo.id}"&fr
 	USID: &c${player.usid ? `"${player.usid}"` : "unknown"}&fr
 	all names used: ${playerInfo.names.map((n:string) => `&c"${n}"&fr`).items.join(', ')}

@@ -114,7 +114,7 @@ Events.on(EventType.ConnectPacketEvent, (e: { packet: ConnectPacket; connection:
 	}
 	api.getBanned({
 		ip: e.connection.address,
-		uuid: e.packet.uuid
+		...e.packet
 	}, (banned) => {
 		if(banned){
 			Log.info(`&lrSynced ban of ${e.packet.uuid}/${e.connection.address}.`);
