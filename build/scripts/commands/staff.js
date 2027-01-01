@@ -141,18 +141,16 @@ var tilelog_1 = require("/tilelog");
 var utils_1 = require("/utils");
 exports.commands = (0, commands_1.commandList)({
     warn: {
-        args: ['player:playerOn', 'message:string?'],
+        args: ['player:playerOn', 'message:string'],
         description: 'Sends the player a warning (menu popup).',
         perm: commands_1.Perm.warn,
         requirements: [commands_1.Req.cooldown(3000), commands_1.Req.troll("player")],
         handler: function (_a) {
-            var _b;
             var args = _a.args, sender = _a.sender, outputSuccess = _a.outputSuccess, f = _a.f;
-            var message = (_b = args.message) !== null && _b !== void 0 ? _b : "You have been warned. I suggest you stop what you're doing";
-            void menus_1.Menu.menu('Warning', message, ["[green]Accept"], args.player, { onCancel: 'null' })
+            void menus_1.Menu.menu('Warning', args.message, ["[green]Accept"], args.player, { onCancel: 'null' })
                 .then(function () { return outputSuccess('Player acknowledged the warning.'); });
-            (0, utils_1.logAction)('warned', sender, args.player, message);
-            outputSuccess(f(templateObject_1 || (templateObject_1 = __makeTemplateObject(["Warned player ", " for \"", "\""], ["Warned player ", " for \"", "\""])), args.player, message));
+            (0, utils_1.logAction)('warned', sender, args.player, args.message);
+            outputSuccess(f(templateObject_1 || (templateObject_1 = __makeTemplateObject(["Warned player ", " for \"", "\""], ["Warned player ", " for \"", "\""])), args.player, args.message));
         }
     },
     mute: {

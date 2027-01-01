@@ -60,7 +60,7 @@ exports.Req = {
         return function (_a) {
             var args = _a.args, sender = _a.sender, f = _a.f;
             return args[argName] == undefined || args[argName] == sender || !args[argName].hasPerm("blockTrolling")
-                || (0, errors_1.fail)(f(templateObject_1 || (templateObject_1 = __makeTemplateObject(["Player ", " is insufficiently trollable."], ["Player ", " is insufficiently trollable."])), args[argName]));
+                || (0, errors_1.fail)(f(templateObject_1 || (templateObject_1 = __makeTemplateObject(["Operation aborted: Player ", " is insufficiently trollable."], ["Operation aborted: Player ", " is insufficiently trollable."])), args[argName]));
         };
     },
     unitExists: function (message) {

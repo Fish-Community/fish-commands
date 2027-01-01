@@ -21,16 +21,15 @@ import { applyEffectMode, clearFires, crashClient, definitelyRealMemoryCorruptio
 
 export const commands = commandList({
 	warn: {
-		args: ['player:playerOn', 'message:string?'],
+		args: ['player:playerOn', 'message:string'],
 		description: 'Sends the player a warning (menu popup).',
 		perm: Perm.warn,
 		requirements: [Req.cooldown(3000), Req.troll("player")],
 		handler({args, sender, outputSuccess, f}){
-			const message = args.message ?? "You have been warned. I suggest you stop what you're doing";
-			void Menu.menu('Warning', message, ["[green]Accept"], args.player, { onCancel: 'null' })
+			void Menu.menu('Warning', args.message, ["[green]Accept"], args.player, { onCancel: 'null' })
 				.then(() => outputSuccess('Player acknowledged the warning.'));
-			logAction('warned', sender, args.player, message);
-			outputSuccess(f`Warned player ${args.player} for "${message}"`);
+			logAction('warned', sender, args.player, args.message);
+			outputSuccess(f`Warned player ${args.player} for "${args.message}"`);
 		}
 	},
 

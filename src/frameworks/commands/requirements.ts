@@ -37,7 +37,7 @@ export const Req = {
 	troll: <T extends string>(argName: T) =>
 		({args, sender, f}:{args:Partial<Record<T, FishPlayer>>, sender:FishPlayer, f:FFunction}) =>
 			args[argName] == undefined || args[argName] == sender || !args[argName].hasPerm("blockTrolling")
-				|| fail(f`Player ${args[argName]} is insufficiently trollable.`),
+				|| fail(f`Operation aborted: Player ${args[argName]} is insufficiently trollable.`),
 	unitExists: (message = "You must be in a unit to use this command.") =>
 		({sender}:{sender:FishPlayer}) =>
 			(sender.connected() && sender.unit()?.added && !sender.unit()!.dead)
